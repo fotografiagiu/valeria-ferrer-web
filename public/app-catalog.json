@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-28T22:46:43.122Z",
-  "catalogVersion": "c5308b732f3788c182c026046d78b1d3eb3e1fc136424a58ee25571ceb55c439",
+  "generatedAt": "2026-11-28T23:25:28.204Z",
+  "catalogVersion": "856a02fb435c3554606da4ce1f5dde1c1065c820c640b739b1f29488a7f46aee",
   "source": "valeria-ferrer-web",
   "method": "build-app-catalog",
   "models": [
@@ -205,11 +205,19 @@
       "name": "Yuliana",
       "active": true,
       "vip": false,
-      "coverImageUrl": "/chicas/yuliana-model-agency-valencia-vf/portada.jpg",
+      "coverImageUrl": "/chicas/yuliana-model-agency-valencia-vf/portada-nov28.jpg",
       "images": [
-        "/chicas/yuliana-model-agency-valencia-vf/gallery/01.jpg",
-        "/chicas/yuliana-model-agency-valencia-vf/gallery/02.jpg",
-        "/chicas/yuliana-model-agency-valencia-vf/gallery/03.jpg"
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov28-01.jpg",
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov28-02.jpg",
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov28-03.jpg",
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov28-04.jpg",
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov28-05.jpg",
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov28-06.jpg",
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov28-07.jpg",
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov28-08.jpg",
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov28-09.jpg",
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov28-10.jpg",
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov28-11.jpg"
       ]
     },
     {
