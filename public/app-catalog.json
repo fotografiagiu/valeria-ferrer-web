@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-28T23:34:41.936Z",
-  "catalogVersion": "69f94135cb6dd2fe9885b72d5e7c3a8f125d144707ffac718c0bf336897b4866",
+  "generatedAt": "2026-11-28T23:43:36.235Z",
+  "catalogVersion": "4173a4bc2e88d933b04d84618c6ff9a04d741b3cbfd8977024a6f412cd4a24ff",
   "source": "valeria-ferrer-web",
   "method": "build-app-catalog",
   "models": [
@@ -207,7 +207,9 @@
       "vip": false,
       "coverImageUrl": "/chicas/yuliana-model-agency-valencia-vf/portada-nov29.jpg",
       "images": [
-        "/chicas/yuliana-model-agency-valencia-vf/portada-nov29.jpg"
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov29-01.jpg",
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov29-02.jpg",
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov29-03.jpg"
       ]
     },
     {
