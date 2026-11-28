@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-28T23:32:35.875Z",
-  "catalogVersion": "1791441d210f699c628f33e9be12604a0cee7052b2779145f752d2718b352fbc",
+  "generatedAt": "2026-11-28T23:34:41.936Z",
+  "catalogVersion": "69f94135cb6dd2fe9885b72d5e7c3a8f125d144707ffac718c0bf336897b4866",
   "source": "valeria-ferrer-web",
   "method": "build-app-catalog",
   "models": [
@@ -206,7 +206,9 @@
       "active": true,
       "vip": false,
       "coverImageUrl": "/chicas/yuliana-model-agency-valencia-vf/portada-nov29.jpg",
-      "images": []
+      "images": [
+        "/chicas/yuliana-model-agency-valencia-vf/portada-nov29.jpg"
+      ]
     },
     {
       "slug": "lili2",
