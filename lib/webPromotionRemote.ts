@@ -100,7 +100,8 @@ function emit(next: PromoPopupConfig[]) {
 }
 
 export async function refreshRemotePromotion(force = false): Promise<PromoPopupConfig | null> {
-  if (inFlight && !force) return inFlight
+  if (inFlight) return inFlight
+  lastPromotionFetchAt = Date.now()
   inFlight = fetchRemotePromotions()
     .then((promos) => {
       emit(promos)
@@ -112,7 +113,9 @@ export async function refreshRemotePromotion(force = false): Promise<PromoPopupC
   return inFlight
 }
 
-const POLL_MS = 45_000
+const POLL_MS = 60_000
+const MIN_FOCUS_REFRESH_MS = 25_000
+let lastPromotionFetchAt = 0
 
 let watcherCount = 0
 let stopWatcher: (() => void) | null = null
@@ -122,17 +125,21 @@ function ensureWatcherRunning(): void {
 
   void refreshRemotePromotion(true)
 
-  const onVisible = () => {
-    if (document.visibilityState === 'visible') void refreshRemotePromotion(true)
-  }
-  const onFocus = () => {
+  // Focus and visibilitychange often fire together on phones.
+  // Refresh only once per return to foreground; never poll a hidden page.
+  const refreshOnReturn = () => {
+    if (document.visibilityState !== 'visible') return
+    if (Date.now() - lastPromotionFetchAt < MIN_FOCUS_REFRESH_MS) return
     void refreshRemotePromotion(true)
   }
-  document.addEventListener('visibilitychange', onVisible)
-  window.addEventListener('focus', onFocus)
+  document.addEventListener('visibilitychange', refreshOnReturn)
+  window.addEventListener('focus', refreshOnReturn)
 
   const poll = window.setInterval(() => {
-    void refreshRemotePromotion(false)
+    if (document.visibilityState !== 'visible') return
+    if (Date.now() - lastPromotionFetchAt >= POLL_MS) {
+      void refreshRemotePromotion(false)
+    }
   }, POLL_MS)
 
   let expiryTimer = 0
@@ -152,8 +159,8 @@ function ensureWatcherRunning(): void {
   const unsub = subscribePromotions(armExpiry)
 
   stopWatcher = () => {
-    document.removeEventListener('visibilitychange', onVisible)
-    window.removeEventListener('focus', onFocus)
+    document.removeEventListener('visibilitychange', refreshOnReturn)
+    window.removeEventListener('focus', refreshOnReturn)
     window.clearInterval(poll)
     if (expiryTimer) window.clearTimeout(expiryTimer)
     unsub()
