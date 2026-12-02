@@ -24,6 +24,7 @@ export const galleryBodySchema = z
   .object({
     slug: z.string().min(1),
     orderedImagePaths: z.array(z.string().min(1)).min(1),
+    removeImagePath: z.string().min(1).optional(),
     version: z.number().int().positive(),
   })
   .strict();

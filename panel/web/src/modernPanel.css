@@ -780,3 +780,13 @@ a {color:inherit}
   font-size:12px;
   font-weight:650;
 }
+
+/* Gallery removal mode. */
+.gallery-delete-toolbar { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+.gallery-simple-card.is-delete-mode { position:relative; animation:vf-gallery-wiggle .34s ease-in-out infinite alternate; }
+.gallery-simple-card.is-delete-mode:nth-child(even) { animation-direction:alternate-reverse; }
+.gallery-simple-card.is-delete-mode .gallery-simple-photo { cursor:default; }
+.gallery-delete-photo { position:absolute; z-index:12; top:7px; right:7px; width:36px; height:36px; border:2px solid #fff; border-radius:50%; background:#c9233e; color:white; font-size:26px; line-height:1; display:grid; place-items:center; cursor:pointer; box-shadow:0 2px 8px #0005; }
+.gallery-delete-photo:disabled { opacity:.45; cursor:not-allowed; }
+@keyframes vf-gallery-wiggle { from { transform:rotate(-.7deg); } to { transform:rotate(.7deg); } }
+@media (prefers-reduced-motion:reduce) { .gallery-simple-card.is-delete-mode { animation:none; } }
