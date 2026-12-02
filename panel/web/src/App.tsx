@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { InstallScreen } from './components/InstallScreen';
 import { LoginScreen } from './components/LoginScreen';
 import { Toast } from './components/Toast';
+import { PanelUpdate } from './components/PanelUpdate';
 import {
   ApiError,
   ensureCatalog,
@@ -178,6 +179,7 @@ export function App() {
     return (
       <>
         <Toast message={toast?.message ?? null} tone={toast?.tone} />
+        <div className="panel-login-update"><PanelUpdate /></div>
         <LoginScreen
           onLoggedIn={async (nextUser) => {
             setUser(nextUser);
@@ -204,13 +206,14 @@ export function App() {
           <a href="#actividad">Actividad</a>
         </nav>
         <div className="header-actions">
+          <PanelUpdate />
           <button
             type="button"
             className="ghost-btn"
             onClick={loadCatalog}
             disabled={loadingCatalog || ensuring}
           >
-            Recargar
+            Recargar catálogo
           </button>
           <button type="button" className="ghost-btn" onClick={onLogout}>
             Salir

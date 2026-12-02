@@ -3,7 +3,7 @@
  * but never caches /api/ responses: session state and catalog order must
  * always come from the server.
  */
-const CACHE = 'vf-panel-shell-v5';
+const CACHE = 'vf-panel-shell-v6';
 const SHELL = [
   '/',
   '/manifest.webmanifest',
@@ -39,13 +39,19 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname === '/version.json' || url.pathname === '/sw.js') return;
 
   // Always prefer the network for the document so a new deploy is picked up;
   // the cached shell only steps in when there is no connection.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() =>
+      fetch(new Request(request, { cache: 'no-store' })).then((response) => {
+        if (response.ok && response.type === 'basic') {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE).then((cache) => cache.put('/', copy)));
+        }
+        return response;
+      }).catch(() =>
         caches.match('/', { ignoreSearch: true }).then((hit) => hit || Response.error())
       )
     );
