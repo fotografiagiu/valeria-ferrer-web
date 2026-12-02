@@ -790,3 +790,9 @@ a {color:inherit}
 .gallery-delete-photo:disabled { opacity:.45; cursor:not-allowed; }
 @keyframes vf-gallery-wiggle { from { transform:rotate(-.7deg); } to { transform:rotate(.7deg); } }
 @media (prefers-reduced-motion:reduce) { .gallery-simple-card.is-delete-mode { animation:none; } }
+
+/* Installed panel updates: a separate action from refreshing catalog data. */
+.panel-update-control { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+.panel-update-control .panel-update-ready { background:#e9c995; color:#15202e; border-color:#e9c995; font-weight:700; }
+.panel-update-status { font-size:11px; color:inherit; max-width:200px; line-height:1.35; }
+.panel-login-update { position:fixed; z-index:20; top:12px; right:12px; }
