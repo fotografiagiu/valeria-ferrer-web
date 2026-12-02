@@ -517,6 +517,7 @@ export function createApp(options: CreateAppOptions) {
         db,
         slug: parsed.data.slug,
         orderedImagePaths: parsed.data.orderedImagePaths,
+        removeImagePath: parsed.data.removeImagePath,
         version: parsed.data.version,
         snapshotModels: await getCatalogModels(),
         staffUserId: staff.id,

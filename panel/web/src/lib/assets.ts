@@ -33,7 +33,9 @@ export function buildOrderedImagePaths(model: {
   galleryImagePaths?: string[] | null;
   allowedCoverPaths: string[];
 }): string[] {
-  const allowed = model.allowedCoverPaths.filter(Boolean);
+  const hidden = new Set((model.galleryImagePaths || [])
+    .filter((p) => p.startsWith('!hidden:')).map((p) => p.slice('!hidden:'.length)));
+  const allowed = model.allowedCoverPaths.filter((p) => p && !hidden.has(p));
   const allowedSet = new Set(allowed);
   const cover = allowedSet.has(model.coverImagePath) ? model.coverImagePath : allowed[0] || '';
   if (!cover) return [];

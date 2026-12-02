@@ -2,7 +2,6 @@ import {
   DndContext,
   KeyboardSensor,
   PointerSensor,
-  TouchSensor,
   closestCenter,
   useSensor,
   useSensors,
@@ -16,7 +15,7 @@ import {
   useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, putGallery, type StaffCatalogModel } from '../lib/api';
 import { buildOrderedImagePaths, publicAssetUrl, publicThumbUrl } from '../lib/assets';
 import { isPhotoKnownStamped, shouldPreviewGalleryWatermark, canUsePhotoAsCover } from '../lib/photoBranding';
@@ -44,11 +43,19 @@ function SortablePhoto({
   index,
   modelName,
   busy,
+  deleting,
+  canRemove,
+  onEdit,
+  onRemove,
 }: {
   path: string;
   index: number;
   modelName: string;
   busy: boolean;
+  deleting: boolean;
+  canRemove: boolean;
+  onEdit: () => void;
+  onRemove: () => void;
 }) {
   const {
     attributes,
@@ -58,7 +65,17 @@ function SortablePhoto({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: path, disabled: busy });
+  } = useSortable({ id: path, disabled: busy || deleting });
+
+  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  function cancelHold() {
+    if (hold.current !== null) clearTimeout(hold.current);
+    hold.current = null;
+    start.current = null;
+  }
+  useEffect(() => () => { if (hold.current !== null) clearTimeout(hold.current); }, []);
+  useEffect(() => { if (isDragging || busy || deleting) cancelHold(); }, [isDragging, busy, deleting]);
 
   const stamped = isPhotoKnownStamped(path);
   const displayGalleryLogo = shouldPreviewGalleryWatermark(path, index);
@@ -72,7 +89,7 @@ function SortablePhoto({
     <article
       ref={setNodeRef}
       style={style}
-      className={`gallery-simple-card${index === 0 ? ' is-cover' : ''}${isDragging ? ' is-dragging' : ''}`}
+      className={`gallery-simple-card${index === 0 ? ' is-cover' : ''}${isDragging ? ' is-dragging' : ''}${deleting ? ' is-delete-mode' : ''}`}
     >
       <button
         ref={setActivatorNodeRef}
@@ -82,6 +99,22 @@ function SortablePhoto({
         disabled={busy}
         {...attributes}
         {...listeners}
+        onPointerDown={(event) => {
+          if (busy || deleting) return;
+          if (event.isPrimary && event.button === 0) {
+            cancelHold();
+            start.current = { x: event.clientX, y: event.clientY };
+            hold.current = setTimeout(() => { cancelHold(); onEdit(); }, 500);
+          }
+          listeners?.onPointerDown?.(event);
+        }}
+        onPointerMove={(event) => {
+          if (start.current && Math.hypot(event.clientX - start.current.x, event.clientY - start.current.y) > 5) cancelHold();
+        }}
+        onPointerUp={cancelHold}
+        onPointerCancel={cancelHold}
+        onPointerLeave={cancelHold}
+        onContextMenu={(event) => event.preventDefault()}
       >
         <img
           src={publicThumbUrl(path)}
@@ -102,6 +135,10 @@ function SortablePhoto({
         {index === 0 ? <span className="gallery-simple-cover-label">PORTADA</span> : null}
         {stamped ? <span className="gallery-simple-stamped-label">LOGO INCRUSTADO</span> : null}
       </button>
+      {deleting ? (
+        <button type="button" className="gallery-delete-photo" disabled={busy || !canRemove}
+          aria-label={`Eliminar foto ${index + 1} de ${modelName}`} onClick={onRemove}>×</button>
+      ) : null}
       <div className="gallery-simple-controls">
         <div className="gallery-simple-caption">
           <strong>{index === 0 ? 'Portada' : `Foto ${index + 1}`}</strong>
@@ -138,6 +175,8 @@ export function CoverPicker({
   const [paths, setPaths] = useState(initialOrder);
   const [savedPaths, setSavedPaths] = useState(initialOrder);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const busyRef = useRef(false);
   const [coverVersion, setCoverVersion] = useState(model.coverVersion);
 
   useEffect(() => {
@@ -152,33 +191,43 @@ export function CoverPicker({
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
   function onDragEnd(event: DragEndEvent) {
-    if (busy || !event.over || event.active.id === event.over.id) return;
+    if (busy || deleting || !event.over || event.active.id === event.over.id) return;
     const from = paths.indexOf(String(event.active.id));
     const to = paths.indexOf(String(event.over.id));
     if (from < 0 || to < 0) return;
     setPaths((previous) => arrayMove(previous, from, to));
   }
 
-  async function saveOrder() {
-    if (!dirty || busy) return;
-    if (coverIsUnsafe) {
+  function enterDeleteMode() {
+    if (busyRef.current) return;
+    if (dirty) {
+      onToast('Guarda o deshaz el orden antes de eliminar fotos.', 'error');
+      return;
+    }
+    setDeleting(true);
+  }
+
+  async function saveOrder(nextPaths: string[] = paths, removeImagePath?: string) {
+    if (busyRef.current || (!dirty && !removeImagePath)) return;
+    if (!nextPaths.length) return;
+    if (!canUsePhotoAsCover(nextPaths[0], savedPaths[0])) {
       onToast('Esa fotografía ya tiene un logo incrustado. Para portada, sube su original sin logo.', 'error');
       return;
     }
+    busyRef.current = true;
     setBusy(true);
     try {
-      const result = await putGallery(model.slug, paths, coverVersion);
+      const result = await putGallery(model.slug, nextPaths, coverVersion, removeImagePath);
       setCoverVersion(result.coverVersion);
-      const next = [result.coverImagePath, ...result.galleryImagePaths];
+      const next = buildOrderedImagePaths({ ...model, ...result });
       setPaths(next);
       setSavedPaths(next);
       onUpdated(model.slug, result.coverImagePath, result.coverVersion, result.galleryImagePaths);
-      onToast(`✓ Fotos de ${model.name} actualizadas`, 'success');
+      onToast(removeImagePath ? '✓ Foto retirada de la web' : `✓ Fotos de ${model.name} actualizadas`, 'success');
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         onToast(err.message, 'error');
@@ -192,8 +241,23 @@ export function CoverPicker({
         onToast('No se pudo guardar el orden de fotos', 'error');
       }
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
+  }
+
+  function removePhoto(path: string) {
+    if (busyRef.current || paths.length <= 1 || dirty) return;
+    const next = paths.filter((p) => p !== path);
+    if (path === paths[0]) {
+      const clean = next.findIndex((p) => canUsePhotoAsCover(p, savedPaths[0]));
+      if (clean < 0) {
+        onToast('No hay otra foto sin logo para la portada.', 'error');
+        return;
+      }
+      if (clean > 0) next.unshift(...next.splice(clean, 1));
+    }
+    void saveOrder(next, path);
   }
 
   return (
@@ -203,18 +267,22 @@ export function CoverPicker({
           <div>
             <h2>{model.name}</h2>
             <p className="hint-text" style={{ margin: '6px 0 0' }}>
-              {paths.length} {paths.length === 1 ? 'fotografía' : 'fotografías'} · Arrastra las fotos para cambiar su orden
+              {paths.length} {paths.length === 1 ? 'fotografía' : 'fotografías'} · {deleting ? 'Toca la X para retirar una foto' : 'Arrastra para ordenar o mantén pulsado para eliminar'}
             </p>
           </div>
-          <button type="button" className="ghost-btn" onClick={onClose} disabled={busy}>
-            Cerrar
-          </button>
+          <div className="gallery-delete-toolbar">
+            <button type="button" className="ghost-btn" disabled={busy} onClick={deleting ? () => setDeleting(false) : enterDeleteMode}>
+              {deleting ? 'Listo' : 'Eliminar fotos'}
+            </button>
+            <button type="button" className="ghost-btn" onClick={onClose} disabled={busy}>Cerrar</button>
+          </div>
         </div>
 
         <div className="modal-body gallery-editor-body gallery-editor-body--simple">
           <p className="gallery-simple-help">
             <strong>La posición 1 será la portada limpia.</strong> Las demás fotos muestran el cuño blanco solo en la galería de la web. Arrastra para reordenar. Los logos ya incrustados en una foto requieren subir su original sin logo.
           </p>
+          {deleting ? <p className="gallery-simple-help" role="status">Los cambios se publican automáticamente. Debe quedar al menos una fotografía.</p> : null}
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
             <SortableContext items={paths} strategy={rectSortingStrategy}>
               <div className="gallery-simple-grid" aria-label="Fotos disponibles, arrastrar para reordenar">
@@ -225,6 +293,10 @@ export function CoverPicker({
                     index={index}
                     modelName={model.name}
                     busy={busy}
+                    deleting={deleting}
+                    canRemove={paths.length > 1}
+                    onEdit={enterDeleteMode}
+                    onRemove={() => removePhoto(path)}
                   />
                 ))}
               </div>
@@ -247,7 +319,7 @@ export function CoverPicker({
             >
               Deshacer
             </button>
-            <button type="button" className="primary-btn" onClick={saveOrder} disabled={busy || coverIsUnsafe}>
+            <button type="button" className="primary-btn" onClick={() => void saveOrder()} disabled={busy || coverIsUnsafe}>
               {busy ? 'Guardando…' : 'Guardar orden'}
             </button>
           </div>

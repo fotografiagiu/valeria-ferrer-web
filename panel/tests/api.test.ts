@@ -234,6 +234,26 @@ describe('auth + order + cover API', () => {
     expect(row.galleryImagePaths).toEqual(rotated.slice(1));
   });
 
+  it('removes one gallery photo, persists removal and rejects restoring it by reorder', async () => {
+    const catalog = await json(await app.request('http://localhost/api/staff/catalog', { headers: { cookie } }));
+    const model = catalog.models.find((m: any) => m.slug === 'jazmin');
+    const removed = model.allowedCoverPaths.find((p: string) => p !== model.coverImagePath);
+    const remaining = [model.coverImagePath, ...model.allowedCoverPaths.filter((p: string) => p !== removed && p !== model.coverImagePath)];
+    const send = (payload: object) => app.request('http://localhost/api/staff/gallery', {
+      method: 'PUT',
+      headers: { cookie, 'content-type': 'application/json', origin: 'http://localhost:8787' },
+      body: JSON.stringify(payload),
+    });
+    const res = await send({ slug: model.slug, orderedImagePaths: remaining, version: model.coverVersion, removeImagePath: removed });
+    expect(res.status).toBe(200);
+    const body = await json(res);
+    expect(body.galleryImagePaths).toContain('!hidden:' + removed);
+    const pub = await json(await app.request('http://localhost/api/public/overrides'));
+    expect(pub.models.find((m: any) => m.slug === model.slug).galleryImagePaths).toContain('!hidden:' + removed);
+    const rejected = await send({ slug: model.slug, orderedImagePaths: [...remaining, removed], version: body.coverVersion });
+    expect(rejected.status).toBe(400);
+  });
+
   it('writes append-only audit rows', async () => {
     const rows = await db.select().from(auditLog);
     const actions = rows.map((r) => r.action);

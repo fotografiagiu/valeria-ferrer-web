@@ -97,7 +97,8 @@ function sanitizeGalleryPaths(
 ): string[] | null {
   if (!paths?.length) return null;
   const allowed = staticAllowedPaths(model);
-  const seen = new Set<string>([coverImagePath]);
+  const hidden = new Set(paths.filter((p) => p.startsWith('!hidden:')).map((p) => p.slice('!hidden:'.length)));
+  const seen = new Set<string>([coverImagePath, ...hidden]);
   const result: string[] = [];
   const add = (path: string | undefined) => {
     if (!path || seen.has(path) || !/^\/(?:chicas|chicas-optimized)\/[^?#]+$/i.test(path)) return;
@@ -119,7 +120,7 @@ function withGalleryOverride<T extends CatalogLike>(
   galleryImagePaths: string[] | null | undefined
 ): T {
   let next = withCoverOverride(model, coverImagePath);
-  if (!galleryImagePaths?.length) return next;
+  if (galleryImagePaths == null) return next;
 
   const gallery = galleryImagePaths.filter((p) => p && p !== coverImagePath);
   next = { ...next, gallery };
@@ -180,20 +181,26 @@ export function applyCatalogOverrides<T extends CatalogLike>(
         !overrideCoverAllowed(model, cover));
     // El panel decide la foto principal, pero el cuño visual solo se representa
     // en galería: nunca se debe grabar en una nueva portada.
-    const effectiveCover = cover;
+    const hiddenPhotos = new Set((row.galleryImagePaths || []).filter((p) => p.startsWith('!hidden:')).map((p) => p.slice('!hidden:'.length)));
+    const effectiveCover = hiddenPhotos.size && (!cover || coverIsStale || hiddenPhotos.has(cover))
+      ? [...staticAllowedPaths(model)].find((p) => !hiddenPhotos.has(p) && /^\/(?:chicas|chicas-optimized)\/[^?#]+$/i.test(p) && !p.includes('..')) || ''
+      : cover;
+    if (hiddenPhotos.size && !effectiveCover) continue;
     // Alana's September JPG gallery paths in the panel are stale/404.
     // Her newly uploaded WebP set in models.json is the canonical gallery.
     // Keep the panel's ordering and cover, but never replace her current
     // seven WebP photos with the obsolete JPG links.
     const galleryPaths =
-      resolvedSlug === 'alana' && model.gallery?.some((path) => path.includes('alana-escorts-valencia-'))
+      !hiddenPhotos.size && resolvedSlug === 'alana' && model.gallery?.some((path) => path.includes('alana-escorts-valencia-'))
         ? model.gallery.filter((path) => path !== effectiveCover)
         : sanitizeGalleryPaths(model, effectiveCover, row.galleryImagePaths);
-    ordered.push(
-      effectiveCover && !coverIsStale
-        ? withGalleryOverride(model, effectiveCover, galleryPaths)
-        : model
-    );
+    const next = effectiveCover && (!coverIsStale || hiddenPhotos.size)
+      ? withGalleryOverride(model, effectiveCover, galleryPaths)
+      : model;
+    if (next !== model && next.profileImageUrl && hiddenPhotos.has(next.profileImageUrl)) {
+      next.profileImageUrl = effectiveCover;
+    }
+    ordered.push(next);
   }
 
   const trailing = visibleModels.filter((m) => !seen.has(m.slug));

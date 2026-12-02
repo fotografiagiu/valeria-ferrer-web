@@ -151,7 +151,7 @@ export function putCover(slug: string, coverImagePath: string, version: number) 
   });
 }
 
-export function putGallery(slug: string, orderedImagePaths: string[], version: number) {
+export function putGallery(slug: string, orderedImagePaths: string[], version: number, removeImagePath?: string) {
   return request<{
     ok: true;
     coverVersion: number;
@@ -159,7 +159,7 @@ export function putGallery(slug: string, orderedImagePaths: string[], version: n
     galleryImagePaths: string[];
   }>('/api/staff/gallery', {
     method: 'PUT',
-    body: JSON.stringify({ slug, orderedImagePaths, version }),
+    body: JSON.stringify({ slug, orderedImagePaths, version, removeImagePath }),
   });
 }
 

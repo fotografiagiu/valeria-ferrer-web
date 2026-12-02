@@ -1,4 +1,4 @@
-import { asc, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, sql } from 'drizzle-orm';
 import type { AppDb } from '../db/client.js';
 import { catalogMeta, modelOverrides } from '../db/schema.js';
 import { appendAudit } from './audit.js';
@@ -8,6 +8,16 @@ import {
   type CatalogModelLite,
 } from './effectiveOrder.js';
 import { validateCoverChange, validateGalleryOrder, validateOrderedSlugs } from './validation.js';
+
+// Removal tombstones share the existing JSONB gallery column; they are not image URLs.
+const HIDDEN_PHOTO_PREFIX = '!hidden:';
+function hiddenPhotoPaths(value: unknown): string[] {
+  return (asPathArray(value) || []).filter((p) => p.startsWith(HIDDEN_PHOTO_PREFIX))
+    .map((p) => p.slice(HIDDEN_PHOTO_PREFIX.length)).filter(Boolean);
+}
+function hiddenPhotoMarkers(paths: Iterable<string>): string[] {
+  return Array.from(new Set(paths), (p) => HIDDEN_PHOTO_PREFIX + p);
+}
 
 type OverrideRow = Awaited<ReturnType<typeof listOverrides>>[number];
 
@@ -181,6 +191,9 @@ export async function updateCover(params: {
     }
 
     const newVersion = row.coverVersion + 1;
+    if (hiddenPhotoPaths(row.galleryImagePaths).includes(params.coverImagePath)) {
+      throw new BadRequestError('La fotografía está eliminada de la galería.');
+    }
     const previousGallery = asPathArray(row.galleryImagePaths);
     let nextGallery: string[] | null = previousGallery;
     if (previousGallery) {
@@ -243,6 +256,7 @@ export async function updateGalleryOrder(params: {
   db: AppDb;
   slug: string;
   orderedImagePaths: string[];
+  removeImagePath?: string;
   version: number;
   snapshotModels: CatalogModelLite[];
   staffUserId: string;
@@ -253,13 +267,6 @@ export async function updateGalleryOrder(params: {
   coverImagePath: string;
   galleryImagePaths: string[];
 }> {
-  const check = validateGalleryOrder(
-    params.slug,
-    params.orderedImagePaths,
-    params.snapshotModels
-  );
-  if (!check.ok) throw new BadRequestError(check.error);
-
   return params.db.transaction(async (tx) => {
     const rows = await tx
       .select()
@@ -281,17 +288,35 @@ export async function updateGalleryOrder(params: {
       );
     }
 
+    const hidden = new Set(hiddenPhotoPaths(row.galleryImagePaths));
+    const model = params.snapshotModels.find((m) => m.slug === params.slug);
+    if (!model || model.active === false) throw new BadRequestError('Ficha no disponible.');
+    if (params.removeImagePath) {
+      if (!allowedCoverPaths(model).includes(params.removeImagePath) || hidden.has(params.removeImagePath)) {
+        throw new BadRequestError('La fotografía no está disponible en esta ficha.');
+      }
+      hidden.add(params.removeImagePath);
+    }
+    const visiblePaths = allowedCoverPaths(model).filter((p) => !hidden.has(p));
+    if (!visiblePaths.length) throw new BadRequestError('La ficha debe conservar al menos una fotografía.');
+    const check = validateGalleryOrder(params.slug, params.orderedImagePaths, [{
+      ...model, coverImageUrl: undefined, images: visiblePaths,
+    }]);
+    if (!check.ok) throw new BadRequestError(check.error);
+    const storedGallery = [...check.galleryImagePaths, ...hiddenPhotoMarkers(hidden)];
     const newVersion = row.coverVersion + 1;
-    await tx
+    const updated = await tx
       .update(modelOverrides)
       .set({
         coverImagePath: check.coverImagePath,
-        galleryImagePaths: check.galleryImagePaths,
+        galleryImagePaths: storedGallery,
         coverVersion: newVersion,
         updatedAt: new Date(),
         updatedBy: params.staffUserId,
       })
-      .where(eq(modelOverrides.slug, params.slug));
+      .where(and(eq(modelOverrides.slug, params.slug), eq(modelOverrides.coverVersion, params.version)))
+      .returning({ slug: modelOverrides.slug });
+    if (!updated.length) throw new ConflictError('Los datos cambiaron. Recarga el catálogo.');
 
     await appendAudit(tx as unknown as AppDb, {
       staffUserId: params.staffUserId,
@@ -304,7 +329,7 @@ export async function updateGalleryOrder(params: {
       },
       after: {
         coverImagePath: check.coverImagePath,
-        galleryImagePaths: check.galleryImagePaths,
+        galleryImagePaths: storedGallery,
         coverVersion: newVersion,
       },
       ip: params.ip,
@@ -314,7 +339,7 @@ export async function updateGalleryOrder(params: {
     return {
       coverVersion: newVersion,
       coverImagePath: check.coverImagePath,
-      galleryImagePaths: check.galleryImagePaths,
+      galleryImagePaths: storedGallery,
     };
   });
 }
@@ -520,11 +545,13 @@ export async function ensureCatalogMembership(params: {
     // after a full photo swap (e.g. Belén nov26).
     for (const slug of finalPlan.coversReset) {
       const model = bySlug.get(slug)!;
-      const cover = model.coverImageUrl;
-      if (!cover) throw new BadRequestError(`active model ${slug} has no coverImageUrl`);
       const row = freshBySlug.get(slug);
+      const hidden = new Set(hiddenPhotoPaths(row?.galleryImagePaths));
+      const available = allowedCoverPaths(model).filter((p) => !hidden.has(p));
+      const cover = available[0];
+      if (!cover) throw new BadRequestError(`active model ${slug} has no visible photo`);
       const coverVersion = row ? row.coverVersion + 1 : 1;
-      const nextGallery = (model.images || []).filter((p) => p && p !== cover);
+      const nextGallery = [...available.filter((p) => p !== cover), ...hiddenPhotoMarkers(hidden)];
       await tx
         .update(modelOverrides)
         .set({

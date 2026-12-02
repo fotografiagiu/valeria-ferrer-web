@@ -114,3 +114,17 @@ test('oculta slugs retirados sin afectar a las portadas de modelos visibles', ()
   assert.deepEqual(got.map(m => m.slug), ['susi'])
   assert.equal(got[0]?.image, gallery1)
 })
+
+
+test('removed photos stay removed while new photos can be appended', () => {
+  const fresh = '/chicas/susi-model-agency-valencia-vf/gallery/new.jpg';
+  const model = [{ slug: 'susi', coverImageUrl: primary, image: primary, profileImageUrl: primary, images: [gallery1, gallery2, fresh], gallery: [gallery1, gallery2, fresh], hoverImage: gallery1 }];
+  const result = applyCatalogOverrides(model, [{ slug: 'susi', displayOrder: 1, coverImagePath: gallery2, galleryImagePaths: ['!hidden:' + primary, '!hidden:' + gallery1] }]);
+  assert.equal(result[0]?.coverImageUrl, gallery2);
+  assert.equal(result[0]?.profileImageUrl, gallery2);
+  assert.deepEqual(result[0]?.images, [fresh]);
+  assert.deepEqual(result[0]?.gallery, [fresh]);
+  const single = applyCatalogOverrides(model, [{ slug: 'susi', displayOrder: 1, coverImagePath: gallery2, galleryImagePaths: ['!hidden:' + primary, '!hidden:' + gallery1, '!hidden:' + fresh] }]);
+  assert.deepEqual(single[0]?.gallery, []);
+  assert.equal(single[0]?.hoverImage, gallery2);
+});
