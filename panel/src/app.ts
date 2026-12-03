@@ -5,7 +5,7 @@ import type { AppDb } from './db/client.js';
 import { staffUsers } from './db/schema.js';
 import { appendAudit } from './lib/audit.js';
 import { resolveCatalogModels } from './lib/catalogSource.js';
-import { createProfileSchema, createStaffProfile, listStaffProfiles } from './lib/staffProfiles.js';
+import { createProfileSchema, createStaffProfile, listStaffProfiles, uploadPhotoSchema, photoContentType, stageProfilePhoto } from './lib/staffProfiles.js';
 import {
   corsHeadersForPublicOverrides,
   corsHeadersForPublicPromotion,
@@ -328,6 +328,28 @@ export function createApp(options: CreateAppOptions) {
     const names = new Map([...snap.models, ...await listStaffProfiles(db)].map((m) => [m.slug, m.name]));
     const items = await listRecentActivity(db, { limit, names });
     return c.json({ items });
+  });
+
+  app.post('/api/staff/catalog/photo-upload', async (c) => {
+    const originCheck = assertStaffWriteOrigin(c, env);
+    if (originCheck.ok === false) return c.json({ error: originCheck.error }, originCheck.status);
+    const staff = await requireStaff(c);
+    if (!staff) return c.json({ error: 'unauthorized' }, 401);
+    const rl = await hitRateLimit(db, `profile-photo-upload:${staff.id}`, 80, 60_000);
+    if (!rl.allowed) return c.json({ error: 'Demasiadas solicitudes. Inténtalo más tarde.' }, 429);
+    let body: unknown;
+    try { body = await c.req.json(); } catch { return c.json({ error: 'Solicitud inválida' }, 400); }
+    const parsed = uploadPhotoSchema.safeParse(body);
+    const contentType = parsed.success ? photoContentType(parsed.data.data) : null;
+    if (!parsed.success || !contentType) return c.json({ error: 'Foto inválida. Usa JPEG, PNG, WebP, GIF o AVIF de hasta 2 MB.' }, 400);
+    try {
+      const id = await stageProfilePhoto(db, staff.id, parsed.data.data, contentType);
+      return c.json({ id }, 201);
+    } catch (err) {
+      if (err instanceof ConflictError) return c.json({ error: err.message }, 409);
+      console.error(err);
+      return c.json({ error: 'No se pudo subir la foto.' }, 500);
+    }
   });
 
   app.post('/api/staff/catalog/create', async (c) => {

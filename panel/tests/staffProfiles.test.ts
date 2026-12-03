@@ -1,11 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
-import { createTestDb } from '../src/db/client.js';
-import { staffUsers } from '../src/db/schema.js';
+import { createTestDb, type AppDb } from '../src/db/client.js';
+import { staffUsers, staffCatalogPhotoUploads } from '../src/db/schema.js';
 import { loadEnv } from '../src/lib/env.js';
 import { hashPassword } from '../src/lib/password.js';
 import { seedOverridesFromEffectiveOrder } from '../src/lib/overridesService.js';
 
+let db: AppDb;
 let close: () => Promise<void>;
 let app: ReturnType<typeof createApp>;
 let cookie: string;
@@ -13,16 +14,47 @@ const catalogModels = [{slug: 'existing', name: 'Existing', active: true, coverI
 const input = {name:'Prueba', nationality:'Española', age:25, height:'', weight:'', description:'Ficha de prueba con datos confirmados.', photos:Array(20).fill('/9j/2Q=='), confirmed:true};
 const headers = () => ({cookie, 'content-type':'application/json', origin:'http://localhost:8787'});
 const create = (body: object, auth = true) => app.request('http://localhost/api/staff/catalog/create', {method:'POST', headers: auth ? headers() : {'content-type':'application/json'}, body:JSON.stringify(body)});
-beforeAll(async () => {
-  const fixture = await createTestDb(); close = fixture.close;
+beforeEach(async () => {
+  const fixture = await createTestDb(); close = fixture.close; db = fixture.db;
   await fixture.db.insert(staffUsers).values({username:'profile-test',displayName:'Profile test',passwordHash:await hashPassword('test-pass-word')});
   await seedOverridesFromEffectiveOrder({db:fixture.db,snapshotModels:catalogModels});
   app = createApp({db:fixture.db, catalogModels, env:loadEnv({NODE_ENV:'test',PANEL_ORIGIN:'http://localhost:8787'})});
   const login = await app.request('http://localhost/api/staff/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:'profile-test',password:'test-pass-word'})});
   cookie = login.headers.get('set-cookie')!.split(';')[0];
 });
-afterAll(async () => close());
+afterEach(async () => close());
 describe('staff profile creation', () => {
+  it('preserves bytes and formats in individually uploaded photos, including near 2 MB', async () => {
+    const jpeg = Buffer.alloc(2_000_000, 0x61);
+    jpeg[0] = 0xff; jpeg[1] = 0xd8; jpeg[jpeg.length-2] = 0xff; jpeg[jpeg.length-1] = 0xd9;
+    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+KVlsAAAAASUVORK5CYII=';
+    const upload = (data: string, auth = true) => app.request('http://localhost/api/staff/catalog/photo-upload', {method:'POST', headers: auth ? headers() : {'content-type':'application/json'}, body:JSON.stringify({data})});
+    expect((await upload(png,false)).status).toBe(401);
+    expect((await upload(Buffer.alloc(2_000_001).toString('base64'))).status).toBe(400);
+    expect((await upload('YWJjZA==')).status).toBe(400);
+    const originals = [jpeg.toString('base64'), png, ...Array(18).fill('/9j/2Q==')];
+    const ids: string[] = [];
+    for (const data of originals) {
+      const res = await upload(data);
+      expect(res.status).toBe(201);
+      ids.push((await res.json() as {id:string}).id);
+    }
+    const {photos: _legacy, ...fields} = input;
+    const draft = {...fields, name:'Originales', photoIds:ids};
+    expect((await create({...draft,confirmed:false})).status).toBe(400);
+    expect((await create({...draft,photoIds:[ids[0],ids[0]]})).status).toBe(400);
+    expect((await create({...draft,photoIds:['00000000-0000-4000-8000-000000000000']})).status).toBe(409);
+    expect((await create(draft)).status).toBe(201);
+    const rows = await db.select().from(staffCatalogPhotoUploads);
+    const visible = rows.filter(r=>r.profileSlug==='panel-originales').sort((a,b)=>a.position!-b.position!);
+    expect(visible.map(r=>r.dataBase64)).toEqual(originals);
+    expect(visible.slice(0,2).map(r=>r.contentType)).toEqual(['image/jpeg','image/png']);
+    expect((await create({...draft,name:'No reutilizar'})).status).toBe(409);
+    const staff: any = await (await app.request('http://localhost/api/staff/catalog',{headers:headers()})).json();
+    expect(staff.models.find((m:any)=>m.slug==='panel-originales').allowedCoverPaths).toHaveLength(20);
+    expect((await app.request('http://localhost/api/staff/catalog/remove',{method:'POST',headers:headers(),body:JSON.stringify({slug:'panel-originales',version:staff.orderVersion})})).status).toBe(200);
+  });
+
   it('rejects unauthenticated, minor, missing consent and invalid image', async () => {
     expect((await create(input,false)).status).toBe(401);
     expect((await create({...input,age:17})).status).toBe(400);
