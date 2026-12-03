@@ -234,15 +234,16 @@ export function CatalogScreen({
     slug: string,
     coverImagePath: string,
     coverVersion: number,
-    galleryImagePaths: string[]
+    galleryImagePaths: string[],
+    allowedCoverPaths?: string[]
   ) {
     const next = models.map((m) =>
-      m.slug === slug ? { ...m, coverImagePath, coverVersion, galleryImagePaths } : m
+      m.slug === slug ? { ...m, coverImagePath, coverVersion, galleryImagePaths, ...(allowedCoverPaths ? {allowedCoverPaths} : {}) } : m
     );
     applyLocalModels(next);
     setSelected((prev) =>
       prev && prev.slug === slug
-        ? { ...prev, coverImagePath, coverVersion, galleryImagePaths }
+        ? { ...prev, coverImagePath, coverVersion, galleryImagePaths, ...(allowedCoverPaths ? {allowedCoverPaths} : {}) }
         : prev
     );
   }

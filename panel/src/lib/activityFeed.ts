@@ -113,7 +113,7 @@ export function formatActivityItems(
         summary: 'portada actualizada',
         automatic,
       });
-    } else if (row.action === 'gallery.reorder') {
+    } else if ((row.action === 'gallery.reorder' || row.action === 'gallery.append')) {
       const slug = row.modelSlug;
       if (!slug) continue;
       push({
@@ -121,7 +121,7 @@ export function formatActivityItems(
         at,
         slug,
         subject: displayName(slug, names),
-        summary: 'galería reordenada',
+        summary: row.action === 'gallery.append' ? 'fotos añadidas a la galería' : 'galería reordenada',
         automatic,
       });
     } else if (row.action === 'order.replace') {

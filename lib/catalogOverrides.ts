@@ -9,6 +9,7 @@ export type PublicOverrideRow = {
   coverImagePath: string;
   /** Ordered gallery after cover; omit/null = catalog default images order. */
   galleryImagePaths?: string[] | null;
+  uploadedImagePaths?: string[];
 };
 
 export type RemoteCatalogProfile = {
@@ -87,6 +88,7 @@ function withCoverOverride<T extends CatalogLike>(model: T, coverImagePath: stri
 }
 
 /** Paths allowed for this ficha in the deployed catalog (models.json). */
+const CLOUD_GALLERY_PATH = /^\/chicas\/panel\/panel-gallery-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/1\.jpg$/;
 function staticAllowedPaths(model: CatalogLike): Set<string> {
   const paths = [model.coverImageUrl, model.profileImageUrl, model.image, ...(model.images || []), ...(model.gallery || [])].filter(
     (p): p is string => typeof p === 'string' && p.length > 0
@@ -183,8 +185,14 @@ export function applyCatalogOverrides<T extends CatalogLike>(
   for (const row of sorted) {
     const resolvedSlug = OVERRIDE_SLUG_ALIASES[row.slug] ?? row.slug;
     if (hidden.has(resolvedSlug)) continue;
-    const model = bySlug.get(resolvedSlug);
-    if (!model) continue;
+    const baseModel = bySlug.get(resolvedSlug);
+    if (!baseModel) continue;
+    const uploaded = (row.uploadedImagePaths ?? []).filter(p => CLOUD_GALLERY_PATH.test(p));
+    const model: T = uploaded.length ? {
+      ...baseModel,
+      images: [...new Set([...(baseModel.images || []), ...uploaded])],
+      gallery: [...new Set([...(baseModel.gallery || []), ...uploaded])],
+    } : baseModel;
     seen.add(resolvedSlug);
     const cover = row.coverImagePath?.trim();
     // Reject non-local / legacy Sofia paths, and Neon rows still pointing at
@@ -208,7 +216,7 @@ export function applyCatalogOverrides<T extends CatalogLike>(
     // Keep the panel's ordering and cover, but never replace her current
     // seven WebP photos with the obsolete JPG links.
     const galleryPaths =
-      !hiddenPhotos.size && resolvedSlug === 'alana' && model.gallery?.some((path) => path.includes('alana-escorts-valencia-'))
+      !uploaded.length && !hiddenPhotos.size && resolvedSlug === 'alana' && model.gallery?.some((path) => path.includes('alana-escorts-valencia-'))
         ? model.gallery.filter((path) => path !== effectiveCover)
         : sanitizeGalleryPaths(model, effectiveCover, row.galleryImagePaths);
     const next = effectiveCover && (!coverIsStale || hiddenPhotos.size)
@@ -265,6 +273,7 @@ function isValidOverridesPayload(data: unknown): data is PublicOverridesPayload 
       Number.isFinite(m.displayOrder) &&
       typeof m.coverImagePath === 'string' &&
       m.coverImagePath.length > 0 &&
+      (m.uploadedImagePaths == null || (Array.isArray(m.uploadedImagePaths) && m.uploadedImagePaths.every(p => typeof p === 'string' && CLOUD_GALLERY_PATH.test(p)))) &&
       (m.galleryImagePaths == null ||
         (Array.isArray(m.galleryImagePaths) &&
           m.galleryImagePaths.every((p) => typeof p === 'string' && p.length > 0)))

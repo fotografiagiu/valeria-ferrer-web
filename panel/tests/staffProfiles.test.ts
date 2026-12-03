@@ -50,6 +50,47 @@ describe('staff profile creation', () => {
     expect(pub.profiles[0].images[0]).toBe('/chicas/panel/panel-carol-2/1.jpg');
   });
 
+  it('appends photos to existing and new profiles without replacing the cover or previous images', async () => {
+    const stage = async () => {
+      const res = await app.request('http://localhost/api/staff/catalog/photo-upload', {method:'POST', headers:headers(), body:JSON.stringify({data:'/9j/2Q=='})});
+      expect(res.status).toBe(201);
+      return (await res.json() as {id:string}).id;
+    };
+    const append = (slug: string, version: number, photoIds: string[], confirmed = true) => app.request('http://localhost/api/staff/catalog/gallery-append', {method:'POST', headers:headers(), body:JSON.stringify({slug,version,photoIds,confirmed})});
+    const staff = async () => (await (await app.request('http://localhost/api/staff/catalog',{headers:headers()})).json()) as any;
+    const [a,b] = [await stage(),await stage()];
+    const original = (await staff()).models.find((m:any)=>m.slug==='existing');
+    expect((await append('existing',original.coverVersion,[a,b],false)).status).toBe(400);
+    expect((await append('existing',original.coverVersion+9,[a,b])).status).toBe(409);
+    const res = await append('existing',original.coverVersion,[a,b]);
+    expect(res.status).toBe(200);
+    const added: any = await res.json();
+    expect(added.coverImagePath).toBe(original.coverImagePath);
+    expect(added.allowedCoverPaths).toHaveLength(3);
+    expect(added.galleryImagePaths).toEqual([a,b].map(id=>`/chicas/panel/panel-gallery-${id}/1.jpg`));
+    expect((await append('existing',added.coverVersion,[a])).status).toBe(409);
+    const [c,d] = [await stage(),await stage()];
+    const more = await append('existing',added.coverVersion,[c,d]);
+    expect(more.status).toBe(200);
+    const next: any = await more.json();
+    expect(next.allowedCoverPaths).toHaveLength(5);
+    expect(next.galleryImagePaths.slice(0,2)).toEqual(added.galleryImagePaths);
+    const pub: any = await (await app.request('http://localhost/api/public/overrides')).json();
+    expect(pub.models.find((m:any)=>m.slug==='existing').uploadedImagePaths).toHaveLength(4);
+    const reorder = await app.request('http://localhost/api/staff/gallery',{method:'PUT',headers:headers(),body:JSON.stringify({slug:'existing',version:next.coverVersion,orderedImagePaths:[next.galleryImagePaths[0],original.coverImagePath,...next.galleryImagePaths.slice(1)]})});
+    expect(reorder.status).toBe(200);
+    const ordered: any = await reorder.json();
+    const remove = await app.request('http://localhost/api/staff/gallery',{method:'PUT',headers:headers(),body:JSON.stringify({slug:'existing',version:ordered.coverVersion,orderedImagePaths:[ordered.coverImagePath,...ordered.galleryImagePaths.filter((p:string)=>p!==next.galleryImagePaths[1])],removeImagePath:next.galleryImagePaths[1]})});
+    expect(remove.status).toBe(200);
+    const {photos: _legacy, ...fields} = input;
+    const created = await create({...fields,name:'Nueva',photoIds:[await stage()]});
+    expect(created.status).toBe(201);
+    const dynamic = (await staff()).models.find((m:any)=>m.slug==='panel-nueva');
+    const res2 = await append(dynamic.slug,dynamic.coverVersion,[await stage()]);
+    expect(res2.status).toBe(200);
+    expect((await res2.json() as any).allowedCoverPaths).toHaveLength(2);
+  });
+
   it('preserves bytes and formats in individually uploaded photos, including near 2 MB', async () => {
     const jpeg = Buffer.alloc(2_000_000, 0x61);
     jpeg[0] = 0xff; jpeg[1] = 0xd8; jpeg[jpeg.length-2] = 0xff; jpeg[jpeg.length-1] = 0xd9;

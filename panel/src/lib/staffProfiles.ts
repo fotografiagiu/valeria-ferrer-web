@@ -43,8 +43,8 @@ export async function stageProfilePhoto(db: AppDb, staffId: string, data: string
   return db.transaction(async tx => {
     // A lock per staff member prevents racing the pending-upload quota.
     await tx.execute(sql`select id from staff_users where id = ${staffId} for update`);
-    await tx.delete(staffCatalogPhotoUploads).where(and(isNull(staffCatalogPhotoUploads.profileSlug), lt(staffCatalogPhotoUploads.createdAt, new Date(Date.now() - 24 * 60 * 60 * 1000))));
-    const pending = await tx.select({ count: sql<number>`count(*)` }).from(staffCatalogPhotoUploads).where(and(eq(staffCatalogPhotoUploads.staffUserId, staffId), isNull(staffCatalogPhotoUploads.profileSlug)));
+    await tx.delete(staffCatalogPhotoUploads).where(and(isNull(staffCatalogPhotoUploads.profileSlug), isNull(staffCatalogPhotoUploads.gallerySlug), lt(staffCatalogPhotoUploads.createdAt, new Date(Date.now() - 24 * 60 * 60 * 1000))));
+    const pending = await tx.select({ count: sql<number>`count(*)` }).from(staffCatalogPhotoUploads).where(and(eq(staffCatalogPhotoUploads.staffUserId, staffId), isNull(staffCatalogPhotoUploads.profileSlug), isNull(staffCatalogPhotoUploads.gallerySlug)));
     if (Number(pending[0]?.count ?? 0) >= 100) throw new ConflictError('Hay demasiadas fotos pendientes. Inténtalo más tarde.');
     const rows = await tx.insert(staffCatalogPhotoUploads).values({ staffUserId: staffId, dataBase64: data, contentType }).returning({ id: staffCatalogPhotoUploads.id });
     return rows[0].id;
@@ -100,7 +100,7 @@ export async function createStaffProfile(params: {
     const orders = await tx.select({ max: sql<number>`coalesce(max(${modelOverrides.displayOrder}), 0)` }).from(modelOverrides);
     const order = Number(orders[0]?.max ?? 0) + 1;
     if ('photoIds' in input) {
-      const pending = await tx.select({ id: staffCatalogPhotoUploads.id }).from(staffCatalogPhotoUploads).where(and(inArray(staffCatalogPhotoUploads.id, input.photoIds), eq(staffCatalogPhotoUploads.staffUserId, staffId), isNull(staffCatalogPhotoUploads.profileSlug))).for('update');
+      const pending = await tx.select({ id: staffCatalogPhotoUploads.id }).from(staffCatalogPhotoUploads).where(and(inArray(staffCatalogPhotoUploads.id, input.photoIds), eq(staffCatalogPhotoUploads.staffUserId, staffId), isNull(staffCatalogPhotoUploads.profileSlug), isNull(staffCatalogPhotoUploads.gallerySlug))).for('update');
       if (pending.length !== input.photoIds.length) throw new ConflictError('Alguna foto no está disponible. Vuelve a subirlas.');
     }
     await tx.insert(staffCatalogProfiles).values({ slug, profile, photos: 'photos' in input ? input.photos : [], createdBy: staffId });
