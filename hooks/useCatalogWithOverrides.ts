@@ -4,6 +4,8 @@ import {
   applyCatalogOverrides,
   applyHomePinOrder,
   loadPublicOverrides,
+  mergeRemoteProfiles,
+  type RemoteCatalogProfile,
   type PublicOverrideRow,
 } from '../lib/catalogOverrides';
 
@@ -23,6 +25,7 @@ export function useCatalogWithOverrides<T extends CatalogLike>(
 ): T[] {
   const homePinFallback = options?.homePinFallback === true;
   const [overrideRows, setOverrideRows] = useState<PublicOverrideRow[] | null>(null);
+  const [profiles, setProfiles] = useState<RemoteCatalogProfile[]>([]);
   const [hiddenSlugs, setHiddenSlugs] = useState<string[]>([]);
 
   useEffect(() => {
@@ -32,6 +35,7 @@ export function useCatalogWithOverrides<T extends CatalogLike>(
         if (cancelled || !payload) return;
         setOverrideRows(payload.models);
         setHiddenSlugs(payload.hiddenSlugs ?? []);
+        setProfiles(payload.profiles ?? []);
       });
     };
     update();
@@ -57,7 +61,7 @@ export function useCatalogWithOverrides<T extends CatalogLike>(
 
   return useMemo(() => {
     if (overrideRows?.length) {
-      const applied = applyCatalogOverrides(staticModels, overrideRows, hiddenSlugs);
+      const applied = applyCatalogOverrides(mergeRemoteProfiles(staticModels, profiles), overrideRows, hiddenSlugs);
       // Fichas nuevas ya en HOME_PIN_ORDER pero aún no en el orden del panel:
       // sacarlas del final y ponerlas al frente, en orden de pin.
       const inOverrides = new Set(overrideRows.map((r) => r.slug));
@@ -74,7 +78,7 @@ export function useCatalogWithOverrides<T extends CatalogLike>(
     if (!hiddenSlugs.length) return base;
     const hidden = new Set(hiddenSlugs);
     return base.filter((m) => !hidden.has(m.slug));
-  }, [staticModels, overrideRows, hiddenSlugs, homePinFallback]);
+  }, [staticModels, overrideRows, hiddenSlugs, homePinFallback, profiles]);
 }
 
 /** True when the panel has staff-hidden this slug from the public site. */

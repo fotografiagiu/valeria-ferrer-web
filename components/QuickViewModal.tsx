@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { X, Phone, MessageCircle, Calendar, MapPin, Heart, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 import LazyImage from './LazyImage';
 import modelsData from '../data/models.json';
 import { filterActiveModels } from '../lib/modelsCatalog';
+import { useCatalogWithOverrides } from '../hooks/useCatalogWithOverrides';
 import { officialWhatsAppUrlWithText } from '../lib/officialContact';
 
 interface QuickViewModalProps {
@@ -15,7 +16,8 @@ const QuickViewModal: React.FC<QuickViewModalProps> = ({ isOpen, onClose, modelI
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   
   // Find the real model data from models.json
-  const model = filterActiveModels(modelsData).find(m => m.slug === modelId || m.id === modelId);
+  const catalog = useCatalogWithOverrides(useMemo(() => filterActiveModels(modelsData), []));
+  const model = catalog.find(m => m.slug === modelId || m.id === modelId);
   
   // If model not found, show error or return null
   if (!model) {

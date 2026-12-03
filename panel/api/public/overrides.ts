@@ -101,7 +101,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const { meta, rows, hiddenRows } = await withPgClient(async (client) => {
+    const { meta, rows, hiddenRows, createdProfiles } = await withPgClient(async (client) => {
       const meta = await client.query<{ order_version: number; updated_at: Date | string }>(
         `SELECT order_version, updated_at FROM catalog_meta WHERE id = 1 LIMIT 1`
       );
@@ -122,10 +122,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
          WHERE staff_hidden = true
          ORDER BY slug ASC`
       );
-      return { meta, rows, hiddenRows };
+      const createdProfiles = await client.query<{ slug: string; profile: Record<string, unknown> }>(`SELECT slug, profile FROM staff_catalog_profiles`);
+      return { meta, rows, hiddenRows, createdProfiles };
     });
 
     const active = await loadActiveSlugSet();
+    for (const profile of createdProfiles.rows) active?.add(profile.slug);
 
     const models = rows.rows
       .filter((r) => (active ? active.has(r.slug) : true))
@@ -152,6 +154,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       updatedAt: m0?.updated_at ? new Date(m0.updated_at).toISOString() : new Date().toISOString(),
       models,
       hiddenSlugs,
+      profiles: createdProfiles.rows.filter((p) => models.some((m) => m.slug === p.slug) && !hiddenSlugs.includes(p.slug)).map((p) => p.profile),
     };
     cached = { at: Date.now(), body };
     res.status(200).json(body);

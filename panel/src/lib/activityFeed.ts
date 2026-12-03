@@ -196,6 +196,9 @@ export function formatActivityItems(
           automatic: true,
         });
       }
+    } else if (row.action === 'catalog.create') {
+      const slug = row.modelSlug || '';
+      if (slug) push({ id: `${baseId}:create`, at, slug, subject: displayName(slug, names), summary: 'nueva ficha publicada', automatic: false });
     } else if (row.action === 'catalog.remove') {
       const slug = row.modelSlug || String(asRecord(row.after)?.slug || '');
       if (slug) {

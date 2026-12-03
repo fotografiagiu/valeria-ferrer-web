@@ -5,6 +5,7 @@ import type { AppDb } from './db/client.js';
 import { staffUsers } from './db/schema.js';
 import { appendAudit } from './lib/audit.js';
 import { resolveCatalogModels } from './lib/catalogSource.js';
+import { createProfileSchema, createStaffProfile, listStaffProfiles } from './lib/staffProfiles.js';
 import {
   corsHeadersForPublicOverrides,
   corsHeadersForPublicPromotion,
@@ -141,14 +142,18 @@ export function createApp(options: CreateAppOptions) {
     return c.json({ error: 'panel unavailable' }, 503);
   });
 
-  async function getCatalogModels(): Promise<CatalogModelLite[]> {
-    const resolved = await resolveCatalogModels({
+  async function resolveCombinedCatalog() {
+    const [resolved, profiles] = await Promise.all([resolveCatalogModels({
       injectedModels: options.catalogModels,
       skipLiveCatalog: options.skipLiveCatalog,
       skipSnapshotFreshness: options.skipSnapshotFreshness,
       fetchImpl: options.fetchImpl,
-    });
-    return resolved.models;
+    }), listStaffProfiles(db)]);
+    const known = new Set(resolved.models.map((m) => m.slug));
+    return { ...resolved, models: [...resolved.models, ...profiles.filter((p) => !known.has(p.slug))] };
+  }
+  async function getCatalogModels(): Promise<CatalogModelLite[]> {
+    return (await resolveCombinedCatalog()).models;
   }
 
   async function requireStaff(c: {
@@ -174,12 +179,7 @@ export function createApp(options: CreateAppOptions) {
     const headers = corsHeadersForPublicOverrides(c.req.header('origin'), env);
     try {
       const payload = await getPublicOverrides(db);
-      const catalog = await resolveCatalogModels({
-        injectedModels: options.catalogModels,
-        skipLiveCatalog: options.skipLiveCatalog,
-        skipSnapshotFreshness: options.skipSnapshotFreshness,
-        fetchImpl: options.fetchImpl,
-      });
+      const catalog = await resolveCombinedCatalog();
       const activeSlugs = new Set(
         catalog.models.filter((m) => m.active !== false).map((m) => m.slug)
       );
@@ -202,6 +202,7 @@ export function createApp(options: CreateAppOptions) {
           updatedAt: payload.updatedAt,
           models,
           hiddenSlugs: payload.hiddenSlugs.filter((slug) => activeSlugs.has(slug)),
+          profiles: (await listStaffProfiles(db)).filter((p) => models.some((m) => m.slug === p.slug)),
         },
         200,
         headers
@@ -324,9 +325,30 @@ export function createApp(options: CreateAppOptions) {
     const snap = options.catalogModels
       ? { models: options.catalogModels }
       : readSnapshot();
-    const names = new Map(snap.models.map((m) => [m.slug, m.name]));
+    const names = new Map([...snap.models, ...await listStaffProfiles(db)].map((m) => [m.slug, m.name]));
     const items = await listRecentActivity(db, { limit, names });
     return c.json({ items });
+  });
+
+  app.post('/api/staff/catalog/create', async (c) => {
+    const originCheck = assertStaffWriteOrigin(c, env);
+    if (originCheck.ok === false) return c.json({ error: originCheck.error }, originCheck.status);
+    const staff = await requireStaff(c);
+    if (!staff) return c.json({ error: 'unauthorized' }, 401);
+    const rl = await hitRateLimit(db, `profile-create:${staff.id}`, 10, 60_000);
+    if (!rl.allowed) return c.json({ error: 'Demasiadas solicitudes. Inténtalo más tarde.' }, 429);
+    let body: unknown;
+    try { body = await c.req.json(); } catch { return c.json({ error: 'Solicitud inválida' }, 400); }
+    const parsed = createProfileSchema.safeParse(body);
+    if (!parsed.success) return c.json({ error: 'Revisa los datos, la edad, las fotos y la autorización.' }, 400);
+    try {
+      const profile = await createStaffProfile({ db, input: parsed.data, staffId: staff.id, catalog: await getCatalogModels() });
+      return c.json({ ok: true, slug: profile.slug }, 201);
+    } catch (err) {
+      if (err instanceof ConflictError) return c.json({ error: err.message }, 409);
+      console.error(err);
+      return c.json({ error: 'No se pudo publicar la ficha. Recarga el catálogo antes de reintentar.' }, 500);
+    }
   });
 
   // --- Staff catalog (READ ONLY — never writes Neon) ---
@@ -334,12 +356,7 @@ export function createApp(options: CreateAppOptions) {
     const staff = await requireStaff(c);
     if (!staff) return c.json({ error: 'unauthorized' }, 401);
 
-    const resolved = await resolveCatalogModels({
-      injectedModels: options.catalogModels,
-      skipLiveCatalog: options.skipLiveCatalog,
-      skipSnapshotFreshness: options.skipSnapshotFreshness,
-      fetchImpl: options.fetchImpl,
-    });
+    const resolved = await resolveCombinedCatalog();
     const overrides = await listOverrides(db);
     const orderVersion = await readOrderVersion(db);
 
@@ -365,12 +382,7 @@ export function createApp(options: CreateAppOptions) {
     const rl = await hitRateLimit(db, `write:${staff.id}`, 60, 60 * 1000);
     if (!rl.allowed) return c.json({ error: 'rate limit' }, 429);
 
-    const resolved = await resolveCatalogModels({
-      injectedModels: options.catalogModels,
-      skipLiveCatalog: options.skipLiveCatalog,
-      skipSnapshotFreshness: options.skipSnapshotFreshness,
-      fetchImpl: options.fetchImpl,
-    });
+    const resolved = await resolveCombinedCatalog();
 
     try {
       const report = await ensureCatalogMembership({

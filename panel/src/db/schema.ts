@@ -97,3 +97,11 @@ export const webPromotion = pgTable('web_promotion', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   updatedBy: uuid('updated_by').references(() => staffUsers.id),
 });
+
+export const staffCatalogProfiles = pgTable('staff_catalog_profiles', {
+  slug: text('slug').primaryKey(),
+  profile: jsonb('profile').$type<import('../lib/staffProfiles.js').StaffProfile>().notNull(),
+  photos: jsonb('photos').$type<string[]>().notNull(),
+  createdBy: uuid('created_by').references(() => staffUsers.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});

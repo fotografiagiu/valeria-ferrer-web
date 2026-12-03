@@ -242,3 +242,8 @@ export function deactivatePromotion(promotion?: ActivatablePromotion) {
   });
 }
 
+
+export type NewProfileInput = {name: string; nationality: string; age: number; height: string; weight: string; description: string; photos: string[]; confirmed: true};
+export function createCatalogProfile(input: NewProfileInput) {
+  return request<{ok: true; slug: string}>('/api/staff/catalog/create', {method: 'POST', body: JSON.stringify(input), timeoutMs: 25_000});
+}

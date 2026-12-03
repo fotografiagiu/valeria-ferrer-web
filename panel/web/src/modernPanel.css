@@ -796,3 +796,14 @@ a {color:inherit}
 .panel-update-control .panel-update-ready { background:#e9c995; color:#15202e; border-color:#e9c995; font-weight:700; }
 .panel-update-status { font-size:11px; color:inherit; max-width:200px; line-height:1.35; }
 .panel-login-update { position:fixed; z-index:20; top:12px; right:12px; }
+
+.create-profile { margin: 16px 0 22px; }
+.create-profile__form { margin-top: 12px; padding: 20px; border: 1px solid #a9a49b55; border-radius: 14px; display: grid; gap: 14px; }
+.create-profile__form fieldset { min-width: 0; border: none; padding: 0; display: grid; gap: 14px; }
+.create-profile__fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 12px; }
+.create-profile__form label { display: grid; gap: 6px; font-size: 14px; }
+.create-profile__form input:not([type=checkbox]), .create-profile__form textarea { box-sizing: border-box; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #a9a49b99; color: inherit; background: transparent; font: inherit; }
+.create-profile__form .create-profile__confirm { display: flex; align-items: flex-start; gap: 10px; }
+.create-profile__photos { display: flex; gap: 10px; flex-wrap: wrap; }
+.create-profile__photos > div { display: grid; gap: 5px; width: 100px; }
+.create-profile__photos img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 8px; }
