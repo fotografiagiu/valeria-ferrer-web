@@ -580,6 +580,8 @@ a {color:inherit}
   display:block;
   padding:20px 22px 24px;
   overflow-y:auto;
+  min-height:0;
+  scroll-behavior:auto;
   overscroll-behavior:contain;
 }
 .gallery-sheet--simple:has(> .gallery-save-bar) .gallery-editor-body--simple {

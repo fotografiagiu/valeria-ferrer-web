@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { galleryEdgeVelocity, nextGalleryScrollTop } from '../web/src/lib/galleryEdgeMath';
 
 const catalog = readFileSync(new URL('../web/src/components/CatalogScreen.tsx', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('../web/src/modernPanel.css', import.meta.url), 'utf8');
@@ -25,5 +26,26 @@ describe('catalogue drag autoscroll: web and installed PWA', () => {
     expect(catalog).toContain('applyLocalModels(arrayMove(models, oldIndex, newIndex))');
     expect(catalog).toContain('const result = await putOrder(');
     expect(catalog).toContain("useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 8 } })");
+  });
+});
+
+describe('gallery edge scroll', () => {
+  it('accelerates up and down as the pointer approaches or passes the visible edge', () => {
+    expect(galleryEdgeVelocity(350,100,600)).toBe(0);
+    expect(galleryEdgeVelocity(100,100,600)).toBe(-1600);
+    expect(galleryEdgeVelocity(70,100,600)).toBe(-1600);
+    expect(galleryEdgeVelocity(600,100,600)).toBe(1600);
+    expect(galleryEdgeVelocity(160,100,600)).toBeLessThan(0);
+    expect(Math.abs(galleryEdgeVelocity(160,100,600))).toBeLessThan(1600);
+  });
+  it('continues with a stationary pointer until the actual end without overshooting', () => {
+    let position = 2400;
+    const velocity = galleryEdgeVelocity(90,100,650);
+    for (let i=0; i<30; i++) position = nextGalleryScrollTop(position, 3000, velocity, 16);
+    expect(position).toBeLessThan(1700);
+    expect(position).toBeGreaterThan(0);
+    for (let i=0; i<200; i++) position = nextGalleryScrollTop(position,3000,velocity,16);
+    expect(position).toBe(0);
+    expect(nextGalleryScrollTop(2999,3000,1600,16)).toBe(3000);
   });
 });
