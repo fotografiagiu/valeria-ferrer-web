@@ -8,6 +8,7 @@ export type AuditAction =
   | 'order.replace'
   | 'cover.update'
   | 'gallery.reorder'
+  | 'gallery.append'
   | 'catalog.sync'
   | 'catalog.ensure'
   | 'catalog.seed'

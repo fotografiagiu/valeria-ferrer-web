@@ -16,9 +16,10 @@ import {
   useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ApiError, putGallery, type StaffCatalogModel } from '../lib/api';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { ApiError, putGallery, appendGalleryPhotos, uploadCatalogPhoto, type StaffCatalogModel } from '../lib/api';
 import { buildOrderedImagePaths, publicAssetUrl, publicThumbUrl } from '../lib/assets';
+import { preparePhoto } from '../lib/preparePhoto';
 import { createGalleryEdgeScroller } from '../lib/galleryEdgeScroll';
 import { isPhotoKnownStamped, shouldPreviewGalleryWatermark, canUsePhotoAsCover } from '../lib/photoBranding';
 
@@ -29,7 +30,8 @@ type Props = {
     slug: string,
     coverImagePath: string,
     coverVersion: number,
-    galleryImagePaths: string[]
+    galleryImagePaths: string[],
+    allowedCoverPaths?: string[]
   ) => void;
   onToast: (message: string, tone?: 'success' | 'error') => void;
   onConflict: () => void;
@@ -178,6 +180,8 @@ export function CoverPicker({
   const [savedPaths, setSavedPaths] = useState(initialOrder);
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState('');
+  const uploadInput = useRef<HTMLInputElement>(null);
   const busyRef = useRef(false);
   const scrollPane = useRef<HTMLDivElement>(null);
   const edgeScroller = useMemo(() => createGalleryEdgeScroller(() => scrollPane.current), []);
@@ -210,6 +214,43 @@ export function CoverPicker({
     const to = paths.indexOf(String(event.over.id));
     if (from < 0 || to < 0) return;
     setPaths((previous) => arrayMove(previous, from, to));
+  }
+
+  async function addPhotos(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!files.length || busyRef.current || deleting || dirty) return;
+    if (files.length > 20) {
+      onToast('Selecciona hasta 20 fotos por subida. Puedes añadir más en otra subida.', 'error');
+      return;
+    }
+    if (!window.confirm(`¿Añadir ${files.length} fotos a ${model.name}? Confirma que tienes autorización para publicarlas.`)) return;
+    busyRef.current = true;
+    setBusy(true);
+    setUploadProgress(`Subiendo 0/${files.length}…`);
+    try {
+      const ids: string[] = [];
+      for (const file of files) {
+        const photo = await preparePhoto(file);
+        ids.push((await uploadCatalogPhoto(photo.data)).id);
+        setUploadProgress(`Subiendo ${ids.length}/${files.length}…`);
+      }
+      const result = await appendGalleryPhotos(model.slug, coverVersion, ids);
+      const next = buildOrderedImagePaths({ ...model, ...result });
+      setCoverVersion(result.coverVersion);
+      setPaths(next);
+      setSavedPaths(next);
+      onUpdated(model.slug, result.coverImagePath, result.coverVersion, result.galleryImagePaths, result.allowedCoverPaths);
+      onToast(`✓ ${files.length} fotos añadidas · ${next.length} en total`, 'success');
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'No se pudieron añadir las fotos.', 'error');
+      if (err instanceof ApiError && err.status === 401) onUnauthorized?.();
+      else if (err instanceof ApiError && err.status === 409) onConflict();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+      setUploadProgress('');
+    }
   }
 
   function enterDeleteMode() {
@@ -292,6 +333,13 @@ export function CoverPicker({
           <p className="gallery-simple-help">
             <strong>La posición 1 será la portada limpia.</strong> Las demás fotos muestran el cuño blanco solo en la galería de la web. Arrastra para reordenar. Los logos ya incrustados en una foto requieren subir su original sin logo.
           </p>
+          {!deleting ? <div className="gallery-upload-row">
+            <input ref={uploadInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple hidden onChange={addPhotos} />
+            <button type="button" className="ghost-btn" disabled={busy || dirty} onClick={() => uploadInput.current?.click()}>
+              {uploadProgress || '+ Subir fotos a la galería'}
+            </button>
+            <span>{dirty ? 'Guarda el orden antes de añadir fotos.' : 'Se añaden al final. Hasta 2 MB se conservan sin modificar.'}</span>
+          </div> : null}
           {deleting ? <p className="gallery-simple-help" role="status">Los cambios se publican automáticamente. Debe quedar al menos una fotografía.</p> : null}
           <DndContext sensors={sensors} collisionDetection={closestCenter} autoScroll={false} onDragStart={onDragStart} onDragCancel={edgeScroller.stop} onDragEnd={onDragEnd}>
             <SortableContext items={paths} strategy={rectSortingStrategy}>

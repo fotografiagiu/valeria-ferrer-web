@@ -3,6 +3,7 @@ import { getCookie } from 'hono/cookie';
 import { sql } from 'drizzle-orm';
 import type { AppDb } from './db/client.js';
 import { staffUsers } from './db/schema.js';
+import { appendGalleryPhotos, appendGallerySchema, listGalleryUploadPaths, withGalleryUploads } from './lib/galleryUploads.js';
 import { appendAudit } from './lib/audit.js';
 import { resolveCatalogModels } from './lib/catalogSource.js';
 import { createProfileSchema, createStaffProfile, listStaffProfiles, uploadPhotoSchema, photoContentType, stageProfilePhoto } from './lib/staffProfiles.js';
@@ -143,14 +144,14 @@ export function createApp(options: CreateAppOptions) {
   });
 
   async function resolveCombinedCatalog() {
-    const [resolved, profiles] = await Promise.all([resolveCatalogModels({
+    const [resolved, profiles, uploaded] = await Promise.all([resolveCatalogModels({
       injectedModels: options.catalogModels,
       skipLiveCatalog: options.skipLiveCatalog,
       skipSnapshotFreshness: options.skipSnapshotFreshness,
       fetchImpl: options.fetchImpl,
-    }), listStaffProfiles(db)]);
+    }), listStaffProfiles(db), listGalleryUploadPaths(db)]);
     const known = new Set(resolved.models.map((m) => m.slug));
-    return { ...resolved, models: [...resolved.models, ...profiles.filter((p) => !known.has(p.slug))] };
+    return { ...resolved, models: withGalleryUploads([...resolved.models, ...profiles.filter((p) => !known.has(p.slug))], uploaded), uploaded };
   }
   async function getCatalogModels(): Promise<CatalogModelLite[]> {
     return (await resolveCombinedCatalog()).models;
@@ -191,6 +192,7 @@ export function createApp(options: CreateAppOptions) {
           slug: m.slug,
           displayOrder: m.displayOrder,
           coverImagePath: m.coverImagePath,
+          ...(catalog.uploaded.get(m.slug)?.length ? {uploadedImagePaths: catalog.uploaded.get(m.slug)} : {}),
           ...(m.galleryImagePaths?.length
             ? { galleryImagePaths: m.galleryImagePaths }
             : {}),
@@ -524,6 +526,28 @@ export function createApp(options: CreateAppOptions) {
     }
   });
 
+
+  app.post('/api/staff/catalog/gallery-append', async (c) => {
+    const originCheck = assertStaffWriteOrigin(c, env);
+    if (originCheck.ok === false) return c.json({ error: originCheck.error }, originCheck.status);
+    const staff = await requireStaff(c);
+    if (!staff) return c.json({ error: 'unauthorized' }, 401);
+    const rl = await hitRateLimit(db, `write:${staff.id}`, 60, 60_000);
+    if (!rl.allowed) return c.json({ error: 'Demasiadas solicitudes. Inténtalo más tarde.' }, 429);
+    let body: unknown;
+    try { body = await c.req.json(); } catch { return c.json({ error: 'Solicitud inválida' }, 400); }
+    const parsed = appendGallerySchema.safeParse(body);
+    if (!parsed.success) return c.json({ error: 'Revisa las fotos y la autorización.' }, 400);
+    try {
+      const result = await appendGalleryPhotos({ db, input: parsed.data, staffId: staff.id, catalog: await getCatalogModels() });
+      return c.json({ ok: true, ...result });
+    } catch (err) {
+      if (err instanceof ConflictError) return c.json({ error: err.message }, 409);
+      if (err instanceof BadRequestError) return c.json({ error: err.message }, 400);
+      console.error(err);
+      return c.json({ error: 'No se pudieron añadir las fotos.' }, 500);
+    }
+  });
 
   app.put('/api/staff/gallery', async (c) => {
     const originCheck = assertStaffWriteOrigin(c, env);

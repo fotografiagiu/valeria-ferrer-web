@@ -110,6 +110,7 @@ export const staffCatalogPhotoUploads = pgTable('staff_catalog_photo_uploads', {
   id: uuid('id').primaryKey().defaultRandom(),
   staffUserId: uuid('staff_user_id').notNull().references(() => staffUsers.id),
   profileSlug: text('profile_slug').references(() => staffCatalogProfiles.slug, { onDelete: 'cascade' }),
+  gallerySlug: text('gallery_slug').references(() => modelOverrides.slug, { onDelete: 'cascade' }),
   position: integer('position'),
   contentType: text('content_type').notNull(),
   dataBase64: text('data_base64').notNull(),

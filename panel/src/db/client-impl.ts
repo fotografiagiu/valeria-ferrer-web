@@ -75,7 +75,8 @@ export function getMigrationSql(): string {
   const dual = readFileSync(MIGRATION_007_SQL_PATH, 'utf8');
   const profiles = readFileSync(path.resolve(__dirname, '../../db/migrations/0008_staff_catalog_profiles.sql'), 'utf8');
   const uploads = readFileSync(path.resolve(__dirname, '../../db/migrations/0009_staff_catalog_photo_uploads.sql'), 'utf8');
-  return `${init}\n\n${promo}\n\n${staffHidden}\n\n${gallery}\n\n${salidas}\n\n${dual}\n\n${profiles}\n\n${uploads}`;
+  const galleryUploads = readFileSync(path.resolve(__dirname, '../../db/migrations/0010_catalog_gallery_uploads.sql'), 'utf8');
+  return `${init}\n\n${promo}\n\n${staffHidden}\n\n${gallery}\n\n${salidas}\n\n${dual}\n\n${profiles}\n\n${uploads}\n\n${galleryUploads}`;
 }
 
 export function getPromotionMigrationSql(): string {

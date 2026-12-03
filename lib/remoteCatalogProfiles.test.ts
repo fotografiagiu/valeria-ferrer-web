@@ -13,3 +13,17 @@ test('added profiles support both public model shapes, cover changes and removal
   assert.deepEqual(reordered[0].gallery, [profile.images[0]]);
   assert.deepEqual(applyCatalogOverrides(models, [{slug:'existing',displayOrder:1,coverImagePath:models[0].image}], ['panel-demo']).map(m=>m.slug), ['existing']);
 });
+
+test('public galleries append authorized uploaded photos to static and remote profiles', () => {
+  const cloud = '/chicas/panel/panel-gallery-00000000-0000-4000-8000-000000000001/1.jpg';
+  const old = '/chicas/existing/1.jpg', old2 = '/chicas/existing/2.jpg';
+  const models = mergeRemoteProfiles([{slug:'existing',image:old,gallery:[old2]}], [profile]);
+  const result = applyCatalogOverrides(models, [{slug:'existing',displayOrder:1,coverImagePath:old,galleryImagePaths:[old2,cloud],uploadedImagePaths:[cloud]}]);
+  assert.deepEqual(result[0].gallery,[old2,cloud]);
+  const reordered = applyCatalogOverrides(models, [{slug:'existing',displayOrder:1,coverImagePath:cloud,galleryImagePaths:[old,old2],uploadedImagePaths:[cloud]}]);
+  assert.equal(reordered[0].image,cloud);
+  const removed = applyCatalogOverrides(models, [{slug:'existing',displayOrder:1,coverImagePath:old,galleryImagePaths:[old2,'!hidden:'+cloud],uploadedImagePaths:[cloud]}]);
+  assert.deepEqual(removed[0].gallery,[old2]);
+  const dynamic = applyCatalogOverrides(models,[{slug:profile.slug,displayOrder:1,coverImagePath:profile.images[0],galleryImagePaths:[profile.images[1],cloud],uploadedImagePaths:[cloud]}]);
+  assert.deepEqual(dynamic[0].gallery,[profile.images[1],cloud]);
+});

@@ -101,7 +101,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const { meta, rows, hiddenRows, createdProfiles } = await withPgClient(async (client) => {
+    const { meta, rows, hiddenRows, createdProfiles, uploadedPhotos } = await withPgClient(async (client) => {
       const meta = await client.query<{ order_version: number; updated_at: Date | string }>(
         `SELECT order_version, updated_at FROM catalog_meta WHERE id = 1 LIMIT 1`
       );
@@ -123,12 +123,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
          ORDER BY slug ASC`
       );
       const createdProfiles = await client.query<{ slug: string; profile: Record<string, unknown> }>(`SELECT slug, profile FROM staff_catalog_profiles`);
-      return { meta, rows, hiddenRows, createdProfiles };
+      const uploadedPhotos = await client.query<{ gallery_slug: string; id: string }>('SELECT gallery_slug, id FROM staff_catalog_photo_uploads WHERE gallery_slug IS NOT NULL');
+      return { meta, rows, hiddenRows, createdProfiles, uploadedPhotos };
     });
 
     const active = await loadActiveSlugSet();
     for (const profile of createdProfiles.rows) active?.add(profile.slug);
 
+    const uploaded = new Map<string, string[]>();
+    for (const p of uploadedPhotos.rows) {
+      const paths = uploaded.get(p.gallery_slug) ?? [];
+      paths.push(`/chicas/panel/panel-gallery-${p.id}/1.jpg`);
+      uploaded.set(p.gallery_slug, paths);
+    }
     const models = rows.rows
       .filter((r) => (active ? active.has(r.slug) : true))
       .map((r) => {
@@ -140,6 +147,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           slug: r.slug,
           displayOrder: Number(r.display_order),
           coverImagePath: r.cover_image_path,
+          ...(uploaded.get(r.slug)?.length ? {uploadedImagePaths: uploaded.get(r.slug)} : {}),
           ...(gallery?.length ? { galleryImagePaths: gallery } : {}),
         };
       });

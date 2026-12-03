@@ -251,3 +251,9 @@ export function createCatalogProfile(input: NewProfileInput) {
 export function uploadCatalogPhoto(data: string) {
   return request<{id: string}>('/api/staff/catalog/photo-upload', {method: 'POST', body: JSON.stringify({ data }), timeoutMs: 25_000});
 }
+
+export function appendGalleryPhotos(slug: string, version: number, photoIds: string[]) {
+  return request<{ok: true; coverVersion: number; coverImagePath: string; galleryImagePaths: string[]; allowedCoverPaths: string[]}>('/api/staff/catalog/gallery-append', {
+    method:'POST', body: JSON.stringify({slug, version, photoIds, confirmed:true}), timeoutMs: 25_000
+  });
+}
