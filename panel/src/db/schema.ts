@@ -105,3 +105,13 @@ export const staffCatalogProfiles = pgTable('staff_catalog_profiles', {
   createdBy: uuid('created_by').references(() => staffUsers.id),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const staffCatalogPhotoUploads = pgTable('staff_catalog_photo_uploads', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  staffUserId: uuid('staff_user_id').notNull().references(() => staffUsers.id),
+  profileSlug: text('profile_slug').references(() => staffCatalogProfiles.slug, { onDelete: 'cascade' }),
+  position: integer('position'),
+  contentType: text('content_type').notNull(),
+  dataBase64: text('data_base64').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
