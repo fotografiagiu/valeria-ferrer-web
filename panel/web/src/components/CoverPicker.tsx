@@ -6,6 +6,7 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
+  type DragStartEvent,
 } from '@dnd-kit/core';
 import {
   SortableContext,
@@ -18,6 +19,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, putGallery, type StaffCatalogModel } from '../lib/api';
 import { buildOrderedImagePaths, publicAssetUrl, publicThumbUrl } from '../lib/assets';
+import { createGalleryEdgeScroller } from '../lib/galleryEdgeScroll';
 import { isPhotoKnownStamped, shouldPreviewGalleryWatermark, canUsePhotoAsCover } from '../lib/photoBranding';
 
 type Props = {
@@ -177,6 +179,9 @@ export function CoverPicker({
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const busyRef = useRef(false);
+  const scrollPane = useRef<HTMLDivElement>(null);
+  const edgeScroller = useMemo(() => createGalleryEdgeScroller(() => scrollPane.current), []);
+  useEffect(() => edgeScroller.attach(), [edgeScroller]);
   const [coverVersion, setCoverVersion] = useState(model.coverVersion);
 
   useEffect(() => {
@@ -194,7 +199,12 @@ export function CoverPicker({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
+  function onDragStart(event: DragStartEvent) {
+    edgeScroller.start(event.activatorEvent);
+  }
+
   function onDragEnd(event: DragEndEvent) {
+    edgeScroller.stop();
     if (busy || deleting || !event.over || event.active.id === event.over.id) return;
     const from = paths.indexOf(String(event.active.id));
     const to = paths.indexOf(String(event.over.id));
@@ -278,12 +288,12 @@ export function CoverPicker({
           </div>
         </div>
 
-        <div className="modal-body gallery-editor-body gallery-editor-body--simple">
+        <div ref={scrollPane} className="modal-body gallery-editor-body gallery-editor-body--simple">
           <p className="gallery-simple-help">
             <strong>La posición 1 será la portada limpia.</strong> Las demás fotos muestran el cuño blanco solo en la galería de la web. Arrastra para reordenar. Los logos ya incrustados en una foto requieren subir su original sin logo.
           </p>
           {deleting ? <p className="gallery-simple-help" role="status">Los cambios se publican automáticamente. Debe quedar al menos una fotografía.</p> : null}
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+          <DndContext sensors={sensors} collisionDetection={closestCenter} autoScroll={false} onDragStart={onDragStart} onDragCancel={edgeScroller.stop} onDragEnd={onDragEnd}>
             <SortableContext items={paths} strategy={rectSortingStrategy}>
               <div className="gallery-simple-grid" aria-label="Fotos disponibles, arrastrar para reordenar">
                 {paths.map((path, index) => (
