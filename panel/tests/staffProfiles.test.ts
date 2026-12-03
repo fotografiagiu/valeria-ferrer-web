@@ -10,7 +10,7 @@ let db: AppDb;
 let close: () => Promise<void>;
 let app: ReturnType<typeof createApp>;
 let cookie: string;
-const catalogModels = [{slug: 'existing', name: 'Existing', active: true, coverImageUrl: '/chicas/existing/cover.jpg', images: ['/chicas/existing/cover.jpg']}];
+const catalogModels = [{slug: 'existing', name: 'Existing', active: true, coverImageUrl: '/chicas/existing/cover.jpg', images: ['/chicas/existing/cover.jpg']}, {slug: 'carol', name: 'Carol', active: false, coverImageUrl: '/chicas/carol/cover.jpg', images: ['/chicas/carol/cover.jpg']}];
 const input = {name:'Prueba', nationality:'Española', age:25, height:'', weight:'', description:'Ficha de prueba con datos confirmados.', photos:Array(20).fill('/9j/2Q=='), confirmed:true};
 const headers = () => ({cookie, 'content-type':'application/json', origin:'http://localhost:8787'});
 const create = (body: object, auth = true) => app.request('http://localhost/api/staff/catalog/create', {method:'POST', headers: auth ? headers() : {'content-type':'application/json'}, body:JSON.stringify(body)});
@@ -24,6 +24,32 @@ beforeEach(async () => {
 });
 afterEach(async () => close());
 describe('staff profile creation', () => {
+  it('allows the same visible name as an inactive catalog profile and allocates unique internal slugs', async () => {
+    const {photos: _legacy, ...fields} = input;
+    const stage = async () => {
+      const res = await app.request('http://localhost/api/staff/catalog/photo-upload', {method:'POST', headers:headers(), body:JSON.stringify({data:'/9j/2Q=='})});
+      expect(res.status).toBe(201);
+      return (await res.json() as {id:string}).id;
+    };
+    const first = {...fields, name:'Carol', photoIds:[await stage()]};
+    const created = await create(first);
+    expect(created.status).toBe(201);
+    expect(await created.json()).toMatchObject({slug:'panel-carol'});
+    expect((await create(first)).status).toBe(409);
+    const before: any = await (await app.request('http://localhost/api/staff/catalog',{headers:headers()})).json();
+    expect((await app.request('http://localhost/api/staff/catalog/remove',{method:'POST',headers:headers(),body:JSON.stringify({slug:'panel-carol',version:before.orderVersion})})).status).toBe(200);
+    const second = await create({...fields, name:'Carol', nationality:'Colombiana', photoIds:[await stage()]});
+    expect(second.status).toBe(201);
+    expect(await second.json()).toMatchObject({slug:'panel-carol-2'});
+    const third = await create({...fields, name:'Carol', nationality:'Brasileña', photoIds:[await stage()]});
+    expect(third.status).toBe(201);
+    expect(await third.json()).toMatchObject({slug:'panel-carol-3'});
+    const pub: any = await (await app.request('http://localhost/api/public/overrides')).json();
+    expect(pub.profiles.map((p:any)=>[p.slug,p.name])).toEqual([['panel-carol-2','Carol'],['panel-carol-3','Carol']]);
+    expect(pub.hiddenSlugs).toContain('panel-carol');
+    expect(pub.profiles[0].images[0]).toBe('/chicas/panel/panel-carol-2/1.jpg');
+  });
+
   it('preserves bytes and formats in individually uploaded photos, including near 2 MB', async () => {
     const jpeg = Buffer.alloc(2_000_000, 0x61);
     jpeg[0] = 0xff; jpeg[1] = 0xd8; jpeg[jpeg.length-2] = 0xff; jpeg[jpeg.length-1] = 0xd9;
