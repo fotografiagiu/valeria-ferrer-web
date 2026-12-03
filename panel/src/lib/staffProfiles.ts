@@ -62,23 +62,41 @@ export async function createStaffProfile(params: {
   db: AppDb; input: z.infer<typeof createProfileSchema>; staffId: string; catalog: CatalogModelLite[];
 }): Promise<StaffProfile> {
   const { db, input, staffId, catalog } = params;
-  const slug = createProfileSlug(input.name);
-  if (slug === 'panel-' || catalog.some((m) => m.slug === slug || m.name.trim().toLowerCase() === input.name.toLowerCase())) {
-    throw new ConflictError('Ya existe una ficha con ese nombre.');
-  }
-  const source = "photoIds" in input ? input.photoIds : input.photos;
-  const images = source.map((_, i) => `/chicas/panel/${slug}/${i + 1}.jpg`);
-  const profile: StaffProfile = {
-    id: slug, slug, name: input.name, nationality: input.nationality, age: input.age,
-    height: input.height || 'Consultar', ...(input.weight ? { weight: input.weight } : {}),
-    description: input.description, shortDescription: input.description.slice(0, 300),
-    city: 'Valencia', active: true, isNew: true, coverImageUrl: images[0], images,
-  };
+  const baseSlug = createProfileSlug(input.name);
   return db.transaction(async (tx) => {
-    // Serialize catalog insertions and invalidate any stale order editor.
+    // Serialize identifier allocation with concurrent catalog insertions.
     await tx.update(catalogMeta).set({ orderVersion: sql`${catalogMeta.orderVersion} + 1`, updatedAt: new Date() }).where(eq(catalogMeta.id, 1));
-    const existing = await tx.select({ slug: staffCatalogProfiles.slug }).from(staffCatalogProfiles).where(eq(staffCatalogProfiles.slug, slug));
-    if (existing.length) throw new ConflictError('Ya existe una ficha con ese nombre.');
+    const existingProfiles = await tx.select({ slug: staffCatalogProfiles.slug }).from(staffCatalogProfiles);
+    const existingOverrides = await tx.select({ slug: modelOverrides.slug }).from(modelOverrides);
+    const used = new Set([...catalog, ...existingProfiles, ...existingOverrides].map(m => m.slug));
+    const base = baseSlug === 'panel-' ? 'panel-profile' : baseSlug;
+    let slug = base;
+    for (let suffix = 2; used.has(slug); suffix++) slug = `${base}-${suffix}`;
+    const source = 'photoIds' in input ? input.photoIds : input.photos;
+    const images = source.map((_, i) => `/chicas/panel/${slug}/${i + 1}.jpg`);
+    const profile: StaffProfile = {
+      id: slug, slug, name: input.name, nationality: input.nationality, age: input.age,
+      height: input.height || 'Consultar', ...(input.weight ? { weight: input.weight } : {}),
+      description: input.description, shortDescription: input.description.slice(0, 300),
+      city: 'Valencia', active: true, isNew: true, coverImageUrl: images[0], images,
+    };
+    // Legacy clients lack staged photo IDs. Reject only an identical visible
+    // submission, not a different person with the same display name.
+    if ('photos' in input) {
+      const identical = await tx.select({ slug: staffCatalogProfiles.slug }).from(staffCatalogProfiles)
+        .innerJoin(modelOverrides, eq(staffCatalogProfiles.slug, modelOverrides.slug))
+        .where(and(
+          eq(modelOverrides.staffHidden, false),
+          eq(staffCatalogProfiles.photos, input.photos),
+          sql`${staffCatalogProfiles.profile} ->> 'name' = ${profile.name}`,
+          sql`${staffCatalogProfiles.profile} ->> 'nationality' = ${profile.nationality}`,
+          sql`${staffCatalogProfiles.profile} ->> 'age' = ${String(profile.age)}`,
+          sql`${staffCatalogProfiles.profile} ->> 'height' = ${profile.height}`,
+          sql`coalesce(${staffCatalogProfiles.profile} ->> 'weight', '') = ${profile.weight || ''}`,
+          sql`${staffCatalogProfiles.profile} ->> 'description' = ${profile.description}`,
+        )).limit(1);
+      if (identical.length) throw new ConflictError('Esta misma ficha ya se ha publicado.');
+    }
     const orders = await tx.select({ max: sql<number>`coalesce(max(${modelOverrides.displayOrder}), 0)` }).from(modelOverrides);
     const order = Number(orders[0]?.max ?? 0) + 1;
     if ('photoIds' in input) {
