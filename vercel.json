@@ -1282,6 +1282,8 @@
     }
   ],
   "rewrites": [
+    {"source": "/chicas/panel/:slug/:index.jpg", "destination": "https://valeria-ferrer-panel.vercel.app/api/public/profile-photo?slug=:slug&index=:index"},
+    {"source": "/chicas-thumbnails/panel/:slug/:index.jpg", "destination": "https://valeria-ferrer-panel.vercel.app/api/public/profile-photo?slug=:slug&index=:index"},
     {
       "source": "/(.*)",
       "destination": "/index.html"

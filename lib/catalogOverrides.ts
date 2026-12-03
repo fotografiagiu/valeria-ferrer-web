@@ -11,12 +11,29 @@ export type PublicOverrideRow = {
   galleryImagePaths?: string[] | null;
 };
 
+export type RemoteCatalogProfile = {
+  id: string; slug: string; name: string; nationality: string; age: number;
+  height: string; weight?: string; description: string; shortDescription: string;
+  city: string; active: true; isNew: true; coverImageUrl: string; images: string[];
+};
+
+export function mergeRemoteProfiles<T extends CatalogLike>(models: T[], profiles: RemoteCatalogProfile[] = []): T[] {
+  const known = new Set(models.map((m) => m.slug));
+  const added = profiles.filter((p) => !known.has(p.slug)).map((p) => ({
+    ...p, image: p.coverImageUrl, hoverImage: p.images[1] || p.coverImageUrl,
+    gallery: p.images, location: `${p.city} | Centro`, vip: false, black: false,
+    featured: false, tags: [], services: [], vipRates: {},
+  } as unknown as T));
+  return [...models, ...added];
+}
+
 export type PublicOverridesPayload = {
   orderVersion: number;
   updatedAt: string;
   models: PublicOverrideRow[];
   /** Slugs staff removed from panel — hide from public grids even if still in models.json. */
   hiddenSlugs?: string[];
+  profiles?: RemoteCatalogProfile[];
 };
 
 type CatalogLike = {
@@ -256,6 +273,12 @@ function isValidOverridesPayload(data: unknown): data is PublicOverridesPayload 
   if (payload.hiddenSlugs != null) {
     if (!Array.isArray(payload.hiddenSlugs)) return false;
     if (!payload.hiddenSlugs.every((s) => typeof s === 'string' && s.length > 0)) return false;
+  }
+  if (payload.profiles != null) {
+    if (!Array.isArray(payload.profiles)) return false;
+    for (const p of payload.profiles) {
+      if (!p || !/^panel-[a-z0-9-]+$/.test(p.slug) || p.id !== p.slug || typeof p.name !== 'string' || typeof p.nationality !== 'string' || typeof p.age !== 'number' || p.age < 18 || typeof p.description !== 'string' || typeof p.height !== 'string' || typeof p.city !== 'string' || !Array.isArray(p.images) || !p.images.length || p.coverImageUrl !== p.images[0] || !p.images.every((image) => typeof image === 'string' && image.startsWith(`/chicas/panel/${p.slug}/`) && /^\d+\.jpg$/.test(image.split('/').pop() || ''))) return false;
+    }
   }
   return true;
 }

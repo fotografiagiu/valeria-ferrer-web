@@ -3,6 +3,7 @@ import { InstallScreen } from './components/InstallScreen';
 import { LoginScreen } from './components/LoginScreen';
 import { Toast } from './components/Toast';
 import { PanelUpdate } from './components/PanelUpdate';
+import { CreateProfile } from './components/CreateProfile';
 import {
   ApiError,
   ensureCatalog,
@@ -249,6 +250,7 @@ export function App() {
             </div>
             <span className="catalog-workspace__counter">{models.length} perfiles</span>
           </div>
+        <CreateProfile onCreated={loadCatalog} onToast={showToast} disabled={loadingCatalog || ensuring || !!catalogError} />
         {(loadingCatalog || ensuring) && models.length === 0 ? (
           <div className="loading-center">
             {ensuring ? 'Incorporando fichas nuevas…' : 'Cargando fichas…'}
