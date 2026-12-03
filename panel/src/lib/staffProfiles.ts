@@ -21,7 +21,7 @@ export const createProfileSchema = z.object({
   height: z.string().trim().max(30),
   weight: z.string().trim().max(30),
   description: z.string().trim().min(15).max(1600),
-  photos: z.array(photoSchema).min(1).max(3),
+  photos: z.array(photoSchema).min(1).max(20),
   confirmed: z.literal(true),
 }).strict().refine((data) => data.photos.reduce((sum, p) => sum + p.length, 0) <= 3_400_000, 'Las fotos superan el límite de subida.');
 

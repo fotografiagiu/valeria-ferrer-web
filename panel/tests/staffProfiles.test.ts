@@ -10,7 +10,7 @@ let close: () => Promise<void>;
 let app: ReturnType<typeof createApp>;
 let cookie: string;
 const catalogModels = [{slug: 'existing', name: 'Existing', active: true, coverImageUrl: '/chicas/existing/cover.jpg', images: ['/chicas/existing/cover.jpg']}];
-const input = {name:'Prueba', nationality:'Española', age:25, height:'', weight:'', description:'Ficha de prueba con datos confirmados.', photos:['/9j/2Q==','/9j/2Q=='], confirmed:true};
+const input = {name:'Prueba', nationality:'Española', age:25, height:'', weight:'', description:'Ficha de prueba con datos confirmados.', photos:Array(20).fill('/9j/2Q=='), confirmed:true};
 const headers = () => ({cookie, 'content-type':'application/json', origin:'http://localhost:8787'});
 const create = (body: object, auth = true) => app.request('http://localhost/api/staff/catalog/create', {method:'POST', headers: auth ? headers() : {'content-type':'application/json'}, body:JSON.stringify(body)});
 beforeAll(async () => {
@@ -28,17 +28,19 @@ describe('staff profile creation', () => {
     expect((await create({...input,age:17})).status).toBe(400);
     expect((await create({...input,confirmed:false})).status).toBe(400);
     expect((await create({...input,photos:['not-a-photo']})).status).toBe(400);
+    expect((await create({...input,photos:Array(21).fill('/9j/2Q==')})).status).toBe(400);
   });
   it('creates one visible profile, maintains catalog order and blocks duplicate submission', async () => {
     expect((await create(input)).status).toBe(201);
     expect((await create(input)).status).toBe(409);
     const staff: any = await (await app.request('http://localhost/api/staff/catalog',{headers:headers()})).json();
     expect(staff.models.map((m:any)=>m.slug)).toEqual(['existing','panel-prueba']);
-    expect(staff.models[1].allowedCoverPaths).toHaveLength(2);
+    expect(staff.models[1].allowedCoverPaths).toHaveLength(20);
     const pub: any = await (await app.request('http://localhost/api/public/overrides')).json();
     expect(pub.profiles[0]).toMatchObject({slug:'panel-prueba',age:25,nationality:'Española'});
     expect(pub.profiles[0]).not.toHaveProperty('photos');
-    const save = await app.request('http://localhost/api/staff/cover',{method:'PUT',headers:headers(),body:JSON.stringify({slug:'panel-prueba',coverImagePath:'/chicas/panel/panel-prueba/2.jpg',version:staff.models[1].coverVersion})});
+    expect(pub.profiles[0].images).toHaveLength(20);
+    const save = await app.request('http://localhost/api/staff/cover',{method:'PUT',headers:headers(),body:JSON.stringify({slug:'panel-prueba',coverImagePath:'/chicas/panel/panel-prueba/20.jpg',version:staff.models[1].coverVersion})});
     expect(save.status).toBe(200);
     const remove = await app.request('http://localhost/api/staff/catalog/remove',{method:'POST',headers:headers(),body:JSON.stringify({slug:'panel-prueba',version:staff.orderVersion})});
     expect(remove.status).toBe(200);
