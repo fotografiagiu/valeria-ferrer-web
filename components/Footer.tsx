@@ -82,7 +82,7 @@ const Footer: React.FC = () => {
               </a>
               <a href={OFFICIAL_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" data-contact-placement="footer" className="flex items-center space-x-3 hover:text-[#25d366] transition-colors">
                 <Phone size={16} className="text-[#25d366]" />
-                <span>WhatsApp: 611 076 490</span>
+                <span>WhatsApp: 711 291 622</span>
               </a>
               <div className="flex items-center space-x-3">
                 <MapPin size={16} className="text-[#c2b2a3]" />

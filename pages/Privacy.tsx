@@ -108,8 +108,8 @@ const Privacy: React.FC = () => {
               </li>
               <li>
                 Teléfono:{' '}
-                <a href="tel:+34611076490" className="text-[#c2b2a3] hover:text-white">
-                  +34 611 076 490
+                <a href="tel:+34711291622" className="text-[#c2b2a3] hover:text-white">
+                  +34 711 291 622
                 </a>
               </li>
             </ul>

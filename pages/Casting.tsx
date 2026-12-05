@@ -37,7 +37,7 @@ const Casting: React.FC = () => {
     
     // Abrir WhatsApp con el mensaje
     const encodedMessage = encodeURIComponent(message);
-    const whatsappUrl = `https://wa.me/34687410110?text=${encodedMessage}`;
+    const whatsappUrl = `https://wa.me/34711291622?text=${encodedMessage}`;
 
     trackContactClick({
       model_slug: null,

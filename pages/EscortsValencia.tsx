@@ -354,11 +354,11 @@ const EscortsValencia: React.FC = () => {
             </a>
             <span className="hidden sm:inline text-gray-600">·</span>
             <a
-              href="tel:+34611076490"
+              href="tel:+34711291622"
               className="inline-flex items-center gap-2 text-[#c2b2a3] hover:text-white transition-colors uppercase tracking-[0.2em] text-[10px]"
             >
               <Phone size={16} />
-              +34 611 076 490
+              +34 711 291 622
             </a>
           </div>
         </div>
