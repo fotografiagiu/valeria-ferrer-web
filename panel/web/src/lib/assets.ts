@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 const DEFAULT_ORIGIN = 'https://www.valeriaferrer.com';
 
 /** Resolve catalog-relative paths against the public site origin. Paths stay unchanged. */
