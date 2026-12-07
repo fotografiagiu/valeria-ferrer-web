@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { canUsePhotoAsCover, isPhotoKnownStamped, shouldPreviewGalleryWatermark } from '../web/src/lib/photoBranding';
 
+import { publicThumbUrl, publicAssetUrl } from '../web/src/lib/assets';
+
 import stampedInventory from '../../data/firma-skip-stamped.json';
 
 // Use actual inventory entries instead of hard-coding photos that may have
@@ -31,5 +33,19 @@ describe('cuño visual solo en galería y portada limpia', () => {
     expect(canUsePhotoAsCover(cataleyaCleanCover, cataleyaStamped)).toBe(true);
     expect(canUsePhotoAsCover(cataleyaStamped, cataleyaStamped)).toBe(true);
     expect(canUsePhotoAsCover('', cataleyaCleanCover)).toBe(false);
+  });
+});
+
+describe('rutas de miniaturas del panel', () => {
+  it('conserva las rutas dinámicas de perfiles y fotos añadidas', () => {
+    for (const path of ['/chicas/panel/panel-example/1.jpg', '/chicas/panel/panel-gallery-123/1.jpg']) {
+      expect(publicThumbUrl(path)).toBe(publicAssetUrl(path));
+      expect(publicThumbUrl(path.slice(1))).toBe(publicAssetUrl(path));
+    }
+  });
+  it('conserva enlaces absolutos y miniaturas históricas', () => {
+    expect(publicThumbUrl('https://example.com/photo.jpg')).toBe('https://example.com/photo.jpg');
+    expect(publicThumbUrl('/chicas/example/portada.jpg')).toBe(publicAssetUrl('/chicas-thumbnails/example/cover-thumbnail.jpg'));
+    expect(publicThumbUrl('/chicas/example/photo.jpg')).toBe(publicAssetUrl('/chicas-thumbnails/example/photo.jpg'));
   });
 });
