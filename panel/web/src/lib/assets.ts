@@ -12,7 +12,10 @@ export function publicAssetUrl(path: string): string {
 /** Prefer chicas-thumbnails twin for panel UI (same crop as public mobile cards). */
 export function publicThumbUrl(path: string): string {
   if (!path) return '';
+  // Panel uploads are served by the original dynamic photo route; no thumbnail twin exists.
+  if (/^https?:\/\//i.test(path)) return publicAssetUrl(path);
   const normalized = path.startsWith('/') ? path : `/${path}`;
+  if (normalized.startsWith('/chicas/panel/')) return publicAssetUrl(normalized);
   let thumb = normalized;
   if (normalized.includes('/chicas/')) {
     thumb = normalized.replace('/chicas/', '/chicas-thumbnails/');
