@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-07T22:29:48.180Z",
-  "catalogVersion": "0d1af5cacedf4bfb54099bcdd56c16471b30a285b0a9c1ae721e43fdd0ef2f89",
+  "generatedAt": "2026-12-07T23:15:42.286Z",
+  "catalogVersion": "d1540dbe8a38b832f9661083a451187add2fb094461fa149d3bccdd389498309",
   "source": "valeria-ferrer-web",
   "method": "build-app-catalog",
   "models": [
     {
       "slug": "lola1",
-      "name": "Lola 1",
+      "name": "Lola",
       "active": true,
       "vip": false,
       "coverImageUrl": "/chicas/lola1-model-agency-valencia-vf/portada.jpg",
