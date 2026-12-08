@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canUsePhotoAsCover, isPhotoKnownStamped, shouldPreviewGalleryWatermark } from '../web/src/lib/photoBranding';
 
-import { publicThumbUrl, publicAssetUrl } from '../web/src/lib/assets';
+import { publicThumbUrl, publicAssetUrl, fallbackPhotoSrc } from '../web/src/lib/assets';
 
 import stampedInventory from '../../data/firma-skip-stamped.json';
 
@@ -47,5 +47,18 @@ describe('rutas de miniaturas del panel', () => {
     expect(publicThumbUrl('https://example.com/photo.jpg')).toBe('https://example.com/photo.jpg');
     expect(publicThumbUrl('/chicas/example/portada.jpg')).toBe(publicAssetUrl('/chicas-thumbnails/example/cover-thumbnail.jpg'));
     expect(publicThumbUrl('/chicas/example/photo.jpg')).toBe(publicAssetUrl('/chicas-thumbnails/example/photo.jpg'));
+  });
+});
+
+describe('recuperación de miniaturas ausentes', () => {
+  it('recupera una portada elegida del directorio gallery sin miniatura', () => {
+    const original = '/chicas/example-model/gallery/05.jpg';
+    expect(fallbackPhotoSrc(original, publicThumbUrl(original))).toBe(publicAssetUrl(original));
+    expect(fallbackPhotoSrc(original, publicAssetUrl(original))).toBeNull();
+  });
+  it('no reintenta un original dinámico o una URL absoluta que ya falló', () => {
+    for (const original of ['/chicas/panel/panel-example/1.jpg', 'https://example.com/photo.jpg', '']) {
+      expect(fallbackPhotoSrc(original, publicThumbUrl(original))).toBeNull();
+    }
   });
 });

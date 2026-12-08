@@ -31,6 +31,12 @@ export function publicThumbUrl(path: string): string {
   return publicAssetUrl(thumb);
 }
 
+/** Recover a missing/invalid thumbnail once, without retrying a broken original. */
+export function fallbackPhotoSrc(path: string, failedSrc: string | null): string | null {
+  const original = publicAssetUrl(path);
+  return original && failedSrc !== original ? original : null;
+}
+
 /** Cover first, then gallery override (or remaining allowlist). New catalog photos append. */
 export function buildOrderedImagePaths(model: {
   coverImagePath: string;

@@ -18,7 +18,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { ApiError, putGallery, appendGalleryPhotos, uploadCatalogPhoto, type StaffCatalogModel } from '../lib/api';
-import { buildOrderedImagePaths, publicAssetUrl, publicThumbUrl } from '../lib/assets';
+import { buildOrderedImagePaths, publicAssetUrl, publicThumbUrl, fallbackPhotoSrc } from '../lib/assets';
 import { preparePhoto } from '../lib/preparePhoto';
 import { createGalleryEdgeScroller } from '../lib/galleryEdgeScroll';
 import { isPhotoKnownStamped, shouldPreviewGalleryWatermark, canUsePhotoAsCover } from '../lib/photoBranding';
@@ -122,6 +122,11 @@ function SortablePhoto({
       >
         <img
           src={publicThumbUrl(path)}
+          onError={(event) => {
+            const image = event.currentTarget;
+            const fallback = fallbackPhotoSrc(path, image.getAttribute('src'));
+            if (fallback) image.setAttribute('src', fallback);
+          }}
           alt=""
           loading="lazy"
           decoding="async"
