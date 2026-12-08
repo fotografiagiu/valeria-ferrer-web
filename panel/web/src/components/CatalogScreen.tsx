@@ -16,7 +16,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { useEffect, useMemo, useState } from 'react';
 import { ApiError, putOrder, removeCatalogModel, type StaffCatalogModel } from '../lib/api';
-import { formatOrderNumber, publicThumbUrl } from '../lib/assets';
+import { formatOrderNumber, publicThumbUrl, fallbackPhotoSrc } from '../lib/assets';
 import { CoverPicker } from './CoverPicker';
 
 /**
@@ -103,6 +103,11 @@ function SortableCard({
       <img
         className="cover-thumb"
         src={publicThumbUrl(model.coverImagePath)}
+        onError={(event) => {
+          const image = event.currentTarget;
+          const fallback = fallbackPhotoSrc(model.coverImagePath, image.getAttribute('src'));
+          if (fallback) image.setAttribute('src', fallback);
+        }}
         alt=""
         loading="lazy"
         decoding="async"
