@@ -1254,3 +1254,24 @@
   .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__visual picture img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:32% center;}
   .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__content {background:#101824;color:#fff8ee;display:block;width:100%;padding:24px 18px 30px;}
 }
+
+
+/* Christmas warm panoramic artwork: align copy opposite the focal point. */
+.vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) {background:#190811;}
+@media(min-width:1024px) {
+  .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__visual {aspect-ratio:2048/865;min-height:440px;}
+  .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__visual picture {position:absolute;inset:0;}
+  .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__visual picture img {object-fit:cover;object-position:right center;}
+  .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__shade {background:linear-gradient(90deg,rgba(17,7,12,.87) 0%,rgba(17,7,12,.69) 27%,rgba(17,7,12,.30) 43%,transparent 60%);}
+  .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__content {left:clamp(28px,6vw,120px);right:auto;width:42%;max-width:560px;}
+}
+@media(min-width:768px) and (max-width:1023px) {
+  .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__shade {display:none;}
+  .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__visual {aspect-ratio:2048/865;}
+  .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__content {position:relative;inset:auto;transform:none;width:100%;margin:auto;padding:28px 20px;text-align:center;}
+  .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__actions, .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__features {justify-content:center;}
+}
+@media(max-width:767px) {
+  .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__visual picture img {object-position:72% center;}
+  .vf-noir-home-page .vf-lux-hero.vf-lux-hero--christmas-2026:not(.vf-lux-hero--black-friday):not(.vf-lux-hero--bf-2026) .vf-lux-hero__content {background:#190811;}
+}

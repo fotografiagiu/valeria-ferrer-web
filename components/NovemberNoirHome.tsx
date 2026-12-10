@@ -17,8 +17,8 @@ const BF_2026_DESKTOP =
   'https://d2ol7oe51mr4n9.cloudfront.net/user_36DayVJkjOLFx77vIiJcDWRkvYc/0faf3089-30b2-4d75-9abb-ae6cbc0d2987.png';
 const BF_2026_MOBILE =
   'https://d2ol7oe51mr4n9.cloudfront.net/user_36DayVJkjOLFx77vIiJcDWRkvYc/b4ea7120-aa91-4399-ad9e-a6ff8cbfcbe8.png';
-const EDITORIAL_DESKTOP = '/images/valeria-christmas-2026.webp';
-const EDITORIAL_MOBILE = '/images/valeria-christmas-2026.webp';
+const EDITORIAL_DESKTOP = '/images/valeria-christmas-2026-warm.webp';
+const EDITORIAL_MOBILE = '/images/valeria-christmas-2026-warm.webp';
 
 function isBlackFridayDayInMadrid(date = new Date()): boolean {
   const values = new Intl.DateTimeFormat('en-GB', {
@@ -88,8 +88,8 @@ const NovemberNoirHome: React.FC<HomeHeroProps> = () => {
           <img
             src={blackFridayLive ? BF_2026_DESKTOP : EDITORIAL_DESKTOP}
             alt={blackFridayLive ? 'Black Friday Valeria Ferrer. Oferta exclusiva de 1 hora por 130 euros, válida el 27 de noviembre durante todo el día. Reserva por nuestra web o menciona la promoción Black Friday al llegar.' : ''}
-            width={blackFridayLive ? 1916 : 1920}
-            height={blackFridayLive ? 821 : 1080}
+            width={blackFridayLive ? 1916 : 2048}
+            height={blackFridayLive ? 821 : 865}
             loading="eager"
             decoding="async"
             fetchPriority="high"
