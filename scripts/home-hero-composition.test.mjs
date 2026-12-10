@@ -22,10 +22,15 @@ test('home retains the single canonical hero image and SEO content', () => {
   assert.match(finalDesktop, /object-fit:contain;object-position:right center/);
 });
 
-test('Novedades hangs at the hero edge instead of over model body', () => {
-  assert.match(css, /\.vf-noir-home-page > \.vf-lux-news\s*\{[\s\S]*?margin:-76px auto 0;/);
-  assert.match(news, /className="vf-lux-news__rail"/);
-  assert.match(news, /className="vf-lux-news__hanger"/);
+test('Novedades uses a standalone cinematic carousel without hanging decoration', () => {
+  assert.match(news, /className="vf-lux-news vf-cinema-news"/);
+  assert.match(news, /<h2 id="vf-lux-news-heading">Novedades<\/h2>/);
+  assert.doesNotMatch(news, /className="vf-lux-news__(rail|hanger)"/);
+  assert.match(news, /scroll-snap-align:center/);
+  assert.match(news, /scroll-snap-type:x mandatory/);
+  assert.match(news, /prefers-reduced-motion/);
+  assert.match(news, /margin:0 auto/);
+  assert.match(news, /<PremiumProfileCard model=\{model\}/);
 });
 
 test('Black Friday 2026 uses approved desktop + mobile artwork without cropping, date-gated', () => {
