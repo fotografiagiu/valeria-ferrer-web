@@ -1,0 +1,48 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Isabela",
+  "description": "Isabela tiene ese magnetismo especial que cautiva desde el primer instante. Su mirada profunda, su sonrisa irresistiblemente coqueta y su belleza natural transmiten una personalidad llena de carácter, elegancia y encanto. Alegre, cercana y segura de sí misma, posee una combinación de dulzura y misterio que despierta la curiosidad. Su presencia, su estilo y su espontaneidad hacen que conocerla sea descubrir una personalidad única. Isabela es de esas mujeres que llaman la atención sin proponérselo y dejan huella sin necesidad de decir demasiado. Venezolana de 25 años en Valencia, 1,50 m y 55 kg.",
+  "url": "https://www.valeriaferrer.com/models/isabela",
+  "image": [
+    "https://www.valeriaferrer.com/chicas/isabela-model-agency-valencia-vf/portada.jpg",
+    "https://www.valeriaferrer.com/chicas/isabela-model-agency-valencia-vf/gallery/01.jpg",
+    "https://www.valeriaferrer.com/chicas/isabela-model-agency-valencia-vf/gallery/02.jpg",
+    "https://www.valeriaferrer.com/chicas/isabela-model-agency-valencia-vf/gallery/03.jpg",
+    "https://www.valeriaferrer.com/chicas/isabela-model-agency-valencia-vf/gallery/04.jpg",
+    "https://www.valeriaferrer.com/chicas/isabela-model-agency-valencia-vf/gallery/05.jpg",
+    "https://www.valeriaferrer.com/chicas/isabela-model-agency-valencia-vf/gallery/06.jpg",
+    "https://www.valeriaferrer.com/chicas/isabela-model-agency-valencia-vf/gallery/07.jpg",
+    "https://www.valeriaferrer.com/chicas/isabela-model-agency-valencia-vf/gallery/08.jpg",
+    "https://www.valeriaferrer.com/chicas/isabela-model-agency-valencia-vf/gallery/09.jpg",
+    "https://www.valeriaferrer.com/chicas/isabela-model-agency-valencia-vf/gallery/10.jpg",
+    "https://www.valeriaferrer.com/chicas/isabela-model-agency-valencia-vf/gallery/11.jpg",
+    "https://www.valeriaferrer.com/chicas/isabela-model-agency-valencia-vf/gallery/12.jpg"
+  ],
+  "nationality": "Venezolana",
+  "jobTitle": "Modelo",
+  "knowsLanguage": [
+    "Español"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "itemOffered": {
+      "@type": "Service",
+      "name": "Acompañamiento Premium",
+      "description": "Servicios exclusivos de acompañamiento con Isabela en Valencia"
+    },
+    "areaServed": {
+      "@type": "City",
+      "name": "Valencia"
+    },
+    "availableChannel": {
+      "@type": "ServiceChannel",
+      "name": "Contacto Directo",
+      "url": "https://www.valeriaferrer.com/contact"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://www.valeriaferrer.com/models/isabela"
+  }
+}
