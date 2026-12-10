@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import PremiumProfileCard, { type PremiumProfile } from './PremiumProfileCard';
@@ -7,39 +8,22 @@ type Props = { models: PremiumProfile[] };
 
 /** Galería cinematográfica responsive; conserva el catálogo y los enlaces existentes. */
 const HomeNovedadesStrip: React.FC<Props> = ({ models }) => {
-  const track = useRef<HTMLDivElement>(null);
+  const swipe = useRef<{x:number;y:number} | null>(null);
+  const reducedMotion = useReducedMotion();
   const [page, setPage] = useState(0);
   const novedades = useMemo(() => {
     const active = models.filter(m => m.active !== false);
     const recent = active.filter(m => m.isNew === true || Boolean(m.galleryUpdated));
-    const used = new Set(recent.map(m => m.slug));
-    return [...recent, ...active.filter(m => !used.has(m.slug))].slice(0, 12);
+    return recent.slice(0, 3);
   }, [models]);
 
-  useEffect(() => { setPage(p => Math.min(p, Math.max(0, novedades.length - 1))); }, [novedades.length]);
-
+  const latest = novedades[0]?.slug;
+  useEffect(() => { setPage(0); }, [latest, novedades.length]);
+  const count = novedades.length;
+  const current = count ? page % count : 0;
   const stepTo = useCallback((direction: -1 | 1) => {
-    const el = track.current;
-    if (!el) return;
-    const items = Array.from(el.querySelectorAll<HTMLElement>('.vf-cinema-slide'));
-    const target = items[Math.max(0, Math.min(items.length - 1, page + direction))];
-    if (!target) return;
-    el.scrollTo({ left: el.scrollLeft + target.getBoundingClientRect().left - el.getBoundingClientRect().left + (target.offsetWidth - el.clientWidth) / 2, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }, [page]);
-
-  const syncPage = useCallback(() => {
-    const el = track.current;
-    if (!el) return;
-    const center = el.getBoundingClientRect().left + el.clientWidth / 2;
-    const items = Array.from(el.querySelectorAll<HTMLElement>('.vf-cinema-slide'));
-    let nearest = 0, distance = Infinity;
-    items.forEach((item, index) => {
-      const rect = item.getBoundingClientRect();
-      const delta = Math.abs(rect.left + rect.width / 2 - center);
-      if (delta < distance) { nearest = index; distance = delta; }
-    });
-    setPage(nearest);
-  }, []);
+    if (count > 1) setPage(p => (p - direction + count) % count);
+  }, [count]);
 
   return (
     <section className="vf-lux-news vf-cinema-news" aria-labelledby="vf-lux-news-heading">
@@ -50,10 +34,11 @@ const HomeNovedadesStrip: React.FC<Props> = ({ models }) => {
         .vf-cinema-heading h2 {font-family:Georgia,serif; font-weight:400; font-size:clamp(42px,6vw,82px); line-height:1; margin:0;}
         .vf-cinema-heading span {display:block; font-size:10px; letter-spacing:.24em; color:#c8aa86; margin-top:15px;}
         .vf-cinema-news .vf-lux-news__gallery {position:relative; width:100%; max-width:1440px; margin:auto; padding:0;}
-        .vf-cinema-news .vf-lux-news__track {--slide: min(39vw,460px); display:flex; align-items:center; justify-content:flex-start; gap:clamp(12px,2vw,28px); padding:22px calc((100% - var(--slide))/2); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; scroll-padding:0; width:100%; box-sizing:border-box;}
+        .vf-cinema-news .vf-lux-news__track {display:flex; align-items:center; justify-content:center; gap:0; padding:22px 6%; overflow:hidden; width:100%; box-sizing:border-box; touch-action:pan-y;}
         .vf-cinema-news .vf-lux-news__track::-webkit-scrollbar {display:none;}
-        .vf-cinema-slide {flex:0 0 var(--slide); min-width:0; scroll-snap-align:center;}
-        .vf-cinema-news .vf-cinema-slide .vf-luxury-card {animation:none;scroll-snap-align:none;width:100%; min-width:0; max-width:none; margin:0; transform:scale(.88); opacity:.72; transition:transform .55s cubic-bezier(.2,.7,.2,1),opacity .55s; border:0; border-radius:0; box-shadow:none;}
+        .vf-cinema-slide {flex:0 0 29%; min-width:0; max-width:410px; position:relative;}
+        .vf-cinema-slide.is-current {flex-basis:37%;max-width:480px;z-index:2;}
+        .vf-cinema-news .vf-cinema-slide .vf-luxury-card {animation:none;scroll-snap-align:none;width:100%; min-width:0; max-width:none; margin:0; transform:scale(.92); opacity:.86; transition:transform .55s cubic-bezier(.2,.7,.2,1),opacity .55s; border:0; border-radius:0; box-shadow:none;}
         .vf-cinema-news .vf-cinema-slide.is-current .vf-luxury-card {transform:scale(1); opacity:1;}
         .vf-cinema-news .vf-cinema-slide .vf-luxury-card__link,.vf-cinema-news .vf-cinema-slide .vf-luxury-card__media {border:0; border-radius:0; box-shadow:none;}
         .vf-cinema-news .vf-lux-news__arrow {z-index:5; background:#1b0c14dd; border:1px solid #a68a6b; color:#f3dec7; border-radius:50%; top:50%; transform:translateY(-50%);}
@@ -63,7 +48,7 @@ const HomeNovedadesStrip: React.FC<Props> = ({ models }) => {
         .vf-cinema-progress {display:flex; align-items:center; justify-content:center; gap:16px; color:#d5b894; font-size:11px; letter-spacing:.12em; margin:14px auto 24px;}
         .vf-cinema-progress__line {width:100px;height:1px;background:#725348;position:relative;}
         .vf-cinema-progress__line i {display:block;height:1px;background:#e6c6a2;transition:width .3s;}
-        @media(max-width:640px) {.vf-cinema-news .vf-lux-news__track {--slide:76vw; gap:10px;} .vf-cinema-news .vf-lux-news__arrow--prev {left:2%;} .vf-cinema-news .vf-lux-news__arrow--next {right:2%;} .vf-cinema-heading span {letter-spacing:.13em;}}
+        @media(max-width:640px) {.vf-cinema-news .vf-lux-news__track {padding:16px 0; gap:0;} .vf-cinema-news .vf-lux-news__arrow--prev {left:2%;} .vf-cinema-news .vf-lux-news__arrow--next {right:2%;} .vf-cinema-heading span {letter-spacing:.13em;} .vf-cinema-news .vf-cinema-slide {flex-basis:24%;} .vf-cinema-news .vf-cinema-slide.is-current {flex-basis:52%;} .vf-cinema-news .vf-cinema-slide:not(.is-current) .vf-luxury-card__information {padding:5px;} .vf-cinema-news .vf-cinema-slide:not(.is-current) .vf-luxury-card__information h3 {font-size:clamp(12px,3vw,20px);} .vf-cinema-news .vf-cinema-slide:not(.is-current) .vf-luxury-card__cta {display:none;} }
         @media(prefers-reduced-motion:reduce) {.vf-cinema-slide .vf-luxury-card,.vf-cinema-progress__line i {transition:none;}}
       `}</style>
       <header className="vf-cinema-heading">
@@ -75,21 +60,24 @@ const HomeNovedadesStrip: React.FC<Props> = ({ models }) => {
       <div className="vf-lux-news__gallery">
         <button type="button" onClick={() => stepTo(-1)}
           className="vf-lux-news__arrow vf-lux-news__arrow--prev" aria-label="Ver perfiles anteriores"
-          disabled={page === 0}><ChevronLeft size={24} aria-hidden="true" /></button>
-        <div ref={track} onScroll={syncPage} className="vf-lux-news__track" tabIndex={0} onKeyDown={e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); stepTo(e.key === 'ArrowLeft' ? -1 : 1); } }}
+          disabled={count < 2}><ChevronLeft size={24} aria-hidden="true" /></button>
+        <div className="vf-lux-news__track" tabIndex={0} onKeyDown={e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); stepTo(e.key === 'ArrowLeft' ? -1 : 1); } }}
+          onTouchStart={e => { swipe.current = {x:e.touches[0].clientX,y:e.touches[0].clientY}; }} onTouchEnd={e => { const start = swipe.current; swipe.current = null; if (!start) return; const dx = e.changedTouches[0].clientX - start.x; const dy = e.changedTouches[0].clientY - start.y; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) stepTo(dx < 0 ? 1 : -1); }}
           role="region" aria-roledescription="carrusel" aria-label="Últimos perfiles disponibles">
-          {novedades.map((model, i) => (
-            <div key={model.slug} className={`vf-cinema-slide${i === page ? " is-current" : ""}`}><PremiumProfileCard model={model} index={i} showNew /></div>
-          ))}
+          {novedades.map((model, i) => {
+            const offset = (i - current + count) % count;
+            const order = offset === 0 ? 1 : offset === 1 ? 0 : 2;
+            return <motion.div layout={!reducedMotion} transition={{duration: reducedMotion ? 0 : .55, ease: [0.2,0.7,0.2,1]}} key={model.slug} style={{order}} className={`vf-cinema-slide${i === current ? " is-current" : ""}`}><PremiumProfileCard model={model} index={i} showNew /></motion.div>;
+          })}
         </div>
         <button type="button" onClick={() => stepTo(1)}
-          className="vf-lux-news__arrow vf-lux-news__arrow--next" aria-label="Ver más perfiles" disabled={page >= novedades.length - 1}>
+          className="vf-lux-news__arrow vf-lux-news__arrow--next" aria-label="Ver más perfiles" disabled={count < 2}>
           <ChevronRight size={24} aria-hidden="true" /></button>
       </div>
 
       <div className="vf-cinema-progress" aria-label="Posición del carrusel">
-        <span>{String(novedades.length ? page + 1 : 0).padStart(2, '0')}</span>
-        <span className="vf-cinema-progress__line" aria-hidden="true"><i style={{width: `${novedades.length ? (page + 1) / novedades.length * 100 : 0}%`}} /></span>
+        <span>{String(novedades.length ? current + 1 : 0).padStart(2, '0')}</span>
+        <span className="vf-cinema-progress__line" aria-hidden="true"><i style={{width: `${novedades.length ? (current + 1) / novedades.length * 100 : 0}%`}} /></span>
         <span>{String(novedades.length).padStart(2, '0')}</span>
       </div>
       <Link to="/models" className="vf-lux-news__all">Ver todas las chicas <ArrowRight size={17} aria-hidden="true" /></Link>
