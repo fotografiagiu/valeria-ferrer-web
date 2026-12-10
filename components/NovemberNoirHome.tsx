@@ -17,8 +17,8 @@ const BF_2026_DESKTOP =
   'https://d2ol7oe51mr4n9.cloudfront.net/user_36DayVJkjOLFx77vIiJcDWRkvYc/0faf3089-30b2-4d75-9abb-ae6cbc0d2987.png';
 const BF_2026_MOBILE =
   'https://d2ol7oe51mr4n9.cloudfront.net/user_36DayVJkjOLFx77vIiJcDWRkvYc/b4ea7120-aa91-4399-ad9e-a6ff8cbfcbe8.png';
-const EDITORIAL_DESKTOP = '/images/valeria-premium-hero.webp';
-const EDITORIAL_MOBILE = '/images/valeria-premium-hero-mobile.webp';
+const EDITORIAL_DESKTOP = '/images/valeria-christmas-2026.webp';
+const EDITORIAL_MOBILE = '/images/valeria-christmas-2026.webp';
 
 function isBlackFridayDayInMadrid(date = new Date()): boolean {
   const values = new Intl.DateTimeFormat('en-GB', {
@@ -77,7 +77,7 @@ const NovemberNoirHome: React.FC<HomeHeroProps> = () => {
 
   return (
   <div className="vf-noir vf-lux-home-intro" id="valeria-ferrer-home">
-    <section className={`vf-lux-hero${blackFridayLive ? ' vf-lux-hero--black-friday vf-lux-hero--bf-2026' : ''}`} aria-labelledby="vf-lux-hero-title">
+    <section className={`vf-lux-hero${blackFridayLive ? ' vf-lux-hero--black-friday vf-lux-hero--bf-2026' : ' vf-lux-hero--christmas-2026'}`} aria-labelledby="vf-lux-hero-title">
       <div className="vf-lux-hero__visual" aria-hidden={!blackFridayLive}>
         <picture>
           {blackFridayLive ? (
@@ -88,8 +88,8 @@ const NovemberNoirHome: React.FC<HomeHeroProps> = () => {
           <img
             src={blackFridayLive ? BF_2026_DESKTOP : EDITORIAL_DESKTOP}
             alt={blackFridayLive ? 'Black Friday Valeria Ferrer. Oferta exclusiva de 1 hora por 130 euros, válida el 27 de noviembre durante todo el día. Reserva por nuestra web o menciona la promoción Black Friday al llegar.' : ''}
-            width={blackFridayLive ? 1916 : 1264}
-            height={blackFridayLive ? 821 : 954}
+            width={blackFridayLive ? 1916 : 1920}
+            height={blackFridayLive ? 821 : 1080}
             loading="eager"
             decoding="async"
             fetchPriority="high"
