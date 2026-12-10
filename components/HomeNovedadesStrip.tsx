@@ -44,7 +44,7 @@ const HomeNovedadesStrip: React.FC<Props> = ({ models }) => {
   return (
     <section className="vf-lux-news vf-cinema-news" aria-labelledby="vf-lux-news-heading">
       <style>{`
-        .vf-cinema-news {position:relative; isolation:isolate; padding:clamp(36px,6vw,84px) 0; background:radial-gradient(ellipse at 50% 40%,#371421 0%,#1b0c14 50%,#12090e 100%); overflow:hidden;}
+        .vf-noir-home-page > .vf-lux-news.vf-cinema-news {margin:0 auto; position:relative; isolation:isolate; padding:clamp(36px,6vw,84px) 0; background:radial-gradient(ellipse at 50% 40%,#371421 0%,#1b0c14 50%,#12090e 100%); overflow:hidden;}
         .vf-cinema-news .vf-cinema-heading {text-align:center; margin:0 auto 30px; color:#f8eadd;}
         .vf-cinema-heading p {font-size:10px; letter-spacing:.34em; color:#c8aa86; margin:0 0 12px;}
         .vf-cinema-heading h2 {font-family:Georgia,serif; font-weight:400; font-size:clamp(42px,6vw,82px); line-height:1; margin:0;}
@@ -53,9 +53,9 @@ const HomeNovedadesStrip: React.FC<Props> = ({ models }) => {
         .vf-cinema-news .vf-lux-news__track {--slide: min(39vw,460px); display:flex; align-items:center; justify-content:flex-start; gap:clamp(12px,2vw,28px); padding:22px calc((100% - var(--slide))/2); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; scroll-padding:0; width:100%; box-sizing:border-box;}
         .vf-cinema-news .vf-lux-news__track::-webkit-scrollbar {display:none;}
         .vf-cinema-slide {flex:0 0 var(--slide); min-width:0; scroll-snap-align:center;}
-        .vf-cinema-slide .vf-luxury-card {width:100%; min-width:0; max-width:none; margin:0; transform:scale(.88); opacity:.72; transition:transform .55s cubic-bezier(.2,.7,.2,1),opacity .55s; border:0; border-radius:0; box-shadow:none;}
-        .vf-cinema-slide.is-current .vf-luxury-card {transform:scale(1); opacity:1;}
-        .vf-cinema-slide .vf-luxury-card__link,.vf-cinema-slide .vf-luxury-card__media {border:0; border-radius:0; box-shadow:none;}
+        .vf-cinema-news .vf-cinema-slide .vf-luxury-card {animation:none;scroll-snap-align:none;width:100%; min-width:0; max-width:none; margin:0; transform:scale(.88); opacity:.72; transition:transform .55s cubic-bezier(.2,.7,.2,1),opacity .55s; border:0; border-radius:0; box-shadow:none;}
+        .vf-cinema-news .vf-cinema-slide.is-current .vf-luxury-card {transform:scale(1); opacity:1;}
+        .vf-cinema-news .vf-cinema-slide .vf-luxury-card__link,.vf-cinema-news .vf-cinema-slide .vf-luxury-card__media {border:0; border-radius:0; box-shadow:none;}
         .vf-cinema-news .vf-lux-news__arrow {z-index:5; background:#1b0c14dd; border:1px solid #a68a6b; color:#f3dec7; border-radius:50%; top:50%; transform:translateY(-50%);}
         .vf-cinema-news .vf-lux-news__arrow--prev {left:4%;}
         .vf-cinema-news .vf-lux-news__arrow--next {right:4%;}
