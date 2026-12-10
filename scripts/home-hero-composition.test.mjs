@@ -26,8 +26,10 @@ test('Novedades uses a standalone cinematic carousel without hanging decoration'
   assert.match(news, /className="vf-lux-news vf-cinema-news"/);
   assert.match(news, /<h2 id="vf-lux-news-heading">Novedades<\/h2>/);
   assert.doesNotMatch(news, /className="vf-lux-news__(rail|hanger)"/);
-  assert.match(news, /scroll-snap-align:center/);
-  assert.match(news, /scroll-snap-type:x mandatory/);
+  assert.match(news, /recent\.slice\(0, 3\)/);
+  assert.match(news, /\(p - direction \+ count\) % count/);
+  assert.match(news, /offset === 0 \? 1/);
+  assert.match(news, /onTouchEnd=/);
   assert.match(news, /prefers-reduced-motion/);
   assert.match(news, /margin:0 auto/);
   assert.match(news, /<PremiumProfileCard model=\{model\}/);
