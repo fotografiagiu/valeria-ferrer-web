@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-10T10:51:31.770Z",
-  "catalogVersion": "8247ca6be6462ea1c58bd4fa2f42c85bfc4bfa571b782aa95d9c36b97f8f3484",
+  "generatedAt": "2026-12-19T10:59:04.945Z",
+  "catalogVersion": "856502466a8b74b29c4f3b88f6457c3948e425f42ca68e34d46f9c73fcd80402",
   "source": "valeria-ferrer-web",
   "method": "build-app-catalog",
   "models": [
@@ -670,7 +670,15 @@
         "/chicas/luna-model-agency-valencia-vf/gallery/nueva-12.jpg",
         "/chicas/luna-model-agency-valencia-vf/gallery/nueva-13.jpg",
         "/chicas/luna-model-agency-valencia-vf/gallery/nueva-14.jpg",
-        "/chicas/luna-model-agency-valencia-vf/gallery/nueva-15.jpg"
+        "/chicas/luna-model-agency-valencia-vf/gallery/nueva-15.jpg",
+        "/chicas/luna-model-agency-valencia-vf/gallery/dec19-01.jpg",
+        "/chicas/luna-model-agency-valencia-vf/gallery/dec19-02.jpg",
+        "/chicas/luna-model-agency-valencia-vf/gallery/dec19-03.jpg",
+        "/chicas/luna-model-agency-valencia-vf/gallery/dec19-04.jpg",
+        "/chicas/luna-model-agency-valencia-vf/gallery/dec19-05.jpg",
+        "/chicas/luna-model-agency-valencia-vf/gallery/dec19-06.jpg",
+        "/chicas/luna-model-agency-valencia-vf/gallery/dec19-07.jpg",
+        "/chicas/luna-model-agency-valencia-vf/gallery/dec19-08.jpg"
       ]
     },
     {
