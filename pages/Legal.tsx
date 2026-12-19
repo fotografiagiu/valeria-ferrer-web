@@ -88,8 +88,8 @@ const Legal: React.FC = () => {
               </li>
               <li>
                 Teléfono:{' '}
-                <a href="tel:+34711291622" className="text-[#c2b2a3] hover:text-white">
-                  +34 711 291 622
+                <a href="tel:+34687410110" className="text-[#c2b2a3] hover:text-white">
+                  +34 687 410 110
                 </a>
               </li>
             </ul>
