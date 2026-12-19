@@ -7,7 +7,7 @@ import VfPhotoFirma from './VfPhotoFirma';
 interface Props { model: Model; onOpenGallery: (index: number) => void; }
 const standardPrices = {
   regular: ['80 €', '120 €', '150 €', '230 €', '300 €', '430 €', '200 €', '1.200 €', '2.800 €'],
-  black: ['70 €', '100 €', '130 €', '200 €', '260 €', '370 €', '200 €', '1.200 €', '2.800 €'],
+  black: ['80 €', '120 €', '130 €', '230 €', '300 €', '430 €', '200 €', '1.200 €', '2.800 €'],
 };
 const priceLabels = ['30 minutos', '45 minutos', '1 hora', '1,5 horas', '2 horas', '3 horas', 'Salida', 'Noche (10h)', 'Noche (24h)'];
 const vipPriceKeys = ['30min', '45min', '1h', '1.5h', '2h', '3h', 'salidaHotel', 'noche', 'dia'];
