@@ -1,9 +1,25 @@
 {
-  "generatedAt": "2026-12-19T10:59:04.945Z",
-  "catalogVersion": "856502466a8b74b29c4f3b88f6457c3948e425f42ca68e34d46f9c73fcd80402",
+  "generatedAt": "2026-12-21T21:45:17.607Z",
+  "catalogVersion": "6f2d0772e5d105aada2dae59d779dc3476cd102e4eb773db1c190fd52adbd052",
   "source": "valeria-ferrer-web",
   "method": "build-app-catalog",
   "models": [
+    {
+      "slug": "coral2",
+      "name": "Coral",
+      "active": true,
+      "vip": false,
+      "coverImageUrl": "/chicas/coral2-model-agency-valencia-vf/portada.jpg",
+      "images": [
+        "/chicas/coral2-model-agency-valencia-vf/gallery/01.jpg",
+        "/chicas/coral2-model-agency-valencia-vf/gallery/02.jpg",
+        "/chicas/coral2-model-agency-valencia-vf/gallery/03.jpg",
+        "/chicas/coral2-model-agency-valencia-vf/gallery/04.jpg",
+        "/chicas/coral2-model-agency-valencia-vf/gallery/05.jpg",
+        "/chicas/coral2-model-agency-valencia-vf/gallery/06.jpg",
+        "/chicas/coral2-model-agency-valencia-vf/gallery/07.jpg"
+      ]
+    },
     {
       "slug": "isabela",
       "name": "Isabela",
