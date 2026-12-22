@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-21T21:45:17.607Z",
-  "catalogVersion": "6f2d0772e5d105aada2dae59d779dc3476cd102e4eb773db1c190fd52adbd052",
+  "generatedAt": "2026-12-22T10:00:11.924Z",
+  "catalogVersion": "977f8dd4b00457fa2d9912f6ea0abe67fe15d9fe7c4ca4750892a592377ff2d6",
   "source": "valeria-ferrer-web",
   "method": "build-app-catalog",
   "models": [
@@ -9,15 +9,12 @@
       "name": "Coral",
       "active": true,
       "vip": false,
-      "coverImageUrl": "/chicas/coral2-model-agency-valencia-vf/portada.jpg",
+      "coverImageUrl": "/chicas/coral2-model-agency-valencia-vf/portada-dec22.jpg",
       "images": [
-        "/chicas/coral2-model-agency-valencia-vf/gallery/01.jpg",
-        "/chicas/coral2-model-agency-valencia-vf/gallery/02.jpg",
-        "/chicas/coral2-model-agency-valencia-vf/gallery/03.jpg",
-        "/chicas/coral2-model-agency-valencia-vf/gallery/04.jpg",
-        "/chicas/coral2-model-agency-valencia-vf/gallery/05.jpg",
-        "/chicas/coral2-model-agency-valencia-vf/gallery/06.jpg",
-        "/chicas/coral2-model-agency-valencia-vf/gallery/07.jpg"
+        "/chicas/coral2-model-agency-valencia-vf/gallery/dec22-01.jpg",
+        "/chicas/coral2-model-agency-valencia-vf/gallery/dec22-02.jpg",
+        "/chicas/coral2-model-agency-valencia-vf/gallery/dec22-03.jpg",
+        "/chicas/coral2-model-agency-valencia-vf/gallery/dec22-04.jpg"
       ]
     },
     {
