@@ -10,6 +10,7 @@ import ContentProtection from './components/ContentProtection';
 import AnalyticsTracker from './components/AnalyticsTracker';
 import PageSEOHead from './components/PageSEOHead';
 import PromoPopup from './components/PromoPopup';
+import StaffHoursNotice from './components/StaffHoursNotice';
 import HalloweenCashPromo from './components/HalloweenCashPromo';
 import HalloweenCampaign, { halloweenIsLive } from './components/HalloweenCampaign';
 import './styles/halloween-cinematic.css';
@@ -206,6 +207,7 @@ const App: React.FC = () => {
             </Suspense>
           )}
           <PromoPopup />
+          <StaffHoursNotice />
           <HalloweenCashPromo />
           <ContactClickTracker />
           <ContentProtection />
