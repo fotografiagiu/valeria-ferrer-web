@@ -72,7 +72,7 @@ const StaffHoursNotice: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[140] flex items-center justify-center overflow-y-auto bg-black/80 p-3 pt-20 sm:p-6"
+      className="fixed inset-0 z-[140] flex items-center justify-center overflow-y-auto bg-black/80 p-3 pt-20 sm:p-6 md:p-4 md:pt-8"
       role="dialog"
       aria-modal="true"
       aria-labelledby="staff-hours-notice-title"
@@ -83,7 +83,7 @@ const StaffHoursNotice: React.FC = () => {
         aria-label="Cerrar aviso de horario"
         onClick={close}
       />
-      <div className="relative z-10 w-full max-w-[420px] sm:max-w-[520px]">
+      <div className="relative z-10 w-full max-w-[420px] sm:max-w-[520px] md:max-w-[min(88vw,920px)]">
         <p id="staff-hours-notice-title" className="sr-only">
           Por descanso de personal, recibimos atención a partir de las 14:00 H
         </p>
@@ -98,13 +98,13 @@ const StaffHoursNotice: React.FC = () => {
             alt="Por descanso de personal, recibimos atención a partir de las 14:00 H"
             width={1080}
             height={1080}
-            className="mx-auto max-h-[82vh] w-auto max-w-full rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,.55)]"
+            className="mx-auto max-h-[82vh] w-auto max-w-full rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,.55)] md:max-h-[86vh] md:w-full md:object-contain"
           />
         </picture>
         <button
           type="button"
           onClick={close}
-          className="mx-auto mt-4 flex min-h-[48px] items-center gap-2 rounded-full border border-[#e6b774]/50 bg-[#160711] px-5 py-2 text-sm tracking-[0.14em] text-[#f7e4d2]"
+          className="mx-auto mt-4 flex min-h-[48px] items-center gap-2 rounded-full border border-[#e6b774]/50 bg-[#160711] px-5 py-2 text-sm tracking-[0.14em] text-[#f7e4d2] md:mt-5 md:px-6 md:text-base"
         >
           <X size={18} aria-hidden="true" />
           Cerrar aviso
