@@ -1,9 +1,32 @@
 {
-  "generatedAt": "2026-12-22T14:39:25.923Z",
-  "catalogVersion": "719cd6445d6ff8175f82aa8be3bc45d8689bd654d35595f1488ff20ea2c71430",
+  "generatedAt": "2026-12-25T22:18:57.100Z",
+  "catalogVersion": "633706efb7b6e539a473ccc5dff2b501d94fc16555b34cd79dc99102b907d74a",
   "source": "valeria-ferrer-web",
   "method": "build-app-catalog",
   "models": [
+    {
+      "slug": "sara1",
+      "name": "Sara",
+      "active": true,
+      "vip": false,
+      "coverImageUrl": "/chicas/sara1-model-agency-valencia-vf/portada.jpg",
+      "images": [
+        "/chicas/sara1-model-agency-valencia-vf/gallery/01.jpg",
+        "/chicas/sara1-model-agency-valencia-vf/gallery/02.jpg",
+        "/chicas/sara1-model-agency-valencia-vf/gallery/03.jpg",
+        "/chicas/sara1-model-agency-valencia-vf/gallery/04.jpg",
+        "/chicas/sara1-model-agency-valencia-vf/gallery/05.jpg",
+        "/chicas/sara1-model-agency-valencia-vf/gallery/06.jpg",
+        "/chicas/sara1-model-agency-valencia-vf/gallery/07.jpg",
+        "/chicas/sara1-model-agency-valencia-vf/gallery/08.jpg",
+        "/chicas/sara1-model-agency-valencia-vf/gallery/09.jpg",
+        "/chicas/sara1-model-agency-valencia-vf/gallery/10.jpg",
+        "/chicas/sara1-model-agency-valencia-vf/gallery/11.jpg",
+        "/chicas/sara1-model-agency-valencia-vf/gallery/12.jpg",
+        "/chicas/sara1-model-agency-valencia-vf/gallery/13.jpg",
+        "/chicas/sara1-model-agency-valencia-vf/gallery/14.jpg"
+      ]
+    },
     {
       "slug": "coral2",
       "name": "Coral",
