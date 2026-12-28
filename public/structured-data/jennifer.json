@@ -1,0 +1,41 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Jennifer",
+  "description": "Jennifer llega desde Colombia con una belleza auténtica, una mirada cautivadora y ese encanto latino que surge con absoluta naturalidad. A sus 27 años, combina feminidad, sensualidad y una personalidad cercana que invita a descubrirla. Su melena oscura, su piel canela y su silueta de curvas armoniosas completan una presencia tan elegante como atractiva. Una nueva incorporación en Valencia que destaca por su carisma, su espontaneidad y una forma de conectar que no deja indiferente.",
+  "url": "https://www.valeriaferrer.com/models/jennifer",
+  "image": [
+    "https://www.valeriaferrer.com/chicas/jennifer-model-agency-valencia-vf/portada.jpg",
+    "https://www.valeriaferrer.com/chicas/jennifer-model-agency-valencia-vf/gallery/01.jpg",
+    "https://www.valeriaferrer.com/chicas/jennifer-model-agency-valencia-vf/gallery/02.jpg",
+    "https://www.valeriaferrer.com/chicas/jennifer-model-agency-valencia-vf/gallery/03.jpg",
+    "https://www.valeriaferrer.com/chicas/jennifer-model-agency-valencia-vf/gallery/04.jpg",
+    "https://www.valeriaferrer.com/chicas/jennifer-model-agency-valencia-vf/gallery/05.jpg"
+  ],
+  "nationality": "Colombiana",
+  "jobTitle": "Modelo",
+  "knowsLanguage": [
+    "Español"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "itemOffered": {
+      "@type": "Service",
+      "name": "Acompañamiento Premium",
+      "description": "Servicios exclusivos de acompañamiento con Jennifer en Valencia"
+    },
+    "areaServed": {
+      "@type": "City",
+      "name": "Valencia"
+    },
+    "availableChannel": {
+      "@type": "ServiceChannel",
+      "name": "Contacto Directo",
+      "url": "https://www.valeriaferrer.com/contact"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://www.valeriaferrer.com/models/jennifer"
+  }
+}

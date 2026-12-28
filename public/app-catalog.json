@@ -1,9 +1,23 @@
 {
-  "generatedAt": "2026-12-25T22:24:03.472Z",
-  "catalogVersion": "833e793f1c4e11f43ac55611ab29b9db67b647db863db500bdf78254485ad72c",
+  "generatedAt": "2026-12-28T22:22:56.706Z",
+  "catalogVersion": "5254a0386b9b3c76d7625f3c1b41a7abac01bbcaf84b95392ce5b2f2e4c60827",
   "source": "valeria-ferrer-web",
   "method": "build-app-catalog",
   "models": [
+    {
+      "slug": "jennifer",
+      "name": "Jennifer",
+      "active": true,
+      "vip": false,
+      "coverImageUrl": "/chicas/jennifer-model-agency-valencia-vf/portada.jpg",
+      "images": [
+        "/chicas/jennifer-model-agency-valencia-vf/gallery/01.jpg",
+        "/chicas/jennifer-model-agency-valencia-vf/gallery/02.jpg",
+        "/chicas/jennifer-model-agency-valencia-vf/gallery/03.jpg",
+        "/chicas/jennifer-model-agency-valencia-vf/gallery/04.jpg",
+        "/chicas/jennifer-model-agency-valencia-vf/gallery/05.jpg"
+      ]
+    },
     {
       "slug": "sara1",
       "name": "Sara",
