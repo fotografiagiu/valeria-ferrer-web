@@ -1,10 +1,23 @@
 {
-  "generatedAt": "2026-12-25T22:24:03.900Z",
+  "generatedAt": "2026-12-28T22:22:46.325Z",
   "sourcePath": "data/models.json",
-  "sourceHash": "833e793f1c4e11f43ac55611ab29b9db67b647db863db500bdf78254485ad72c",
-  "modelCount": 84,
-  "activeCount": 57,
+  "sourceHash": "5254a0386b9b3c76d7625f3c1b41a7abac01bbcaf84b95392ce5b2f2e4c60827",
+  "modelCount": 85,
+  "activeCount": 58,
   "models": [
+    {
+      "slug": "jennifer",
+      "name": "Jennifer",
+      "active": true,
+      "coverImageUrl": "/chicas/jennifer-model-agency-valencia-vf/portada.jpg",
+      "images": [
+        "/chicas/jennifer-model-agency-valencia-vf/gallery/01.jpg",
+        "/chicas/jennifer-model-agency-valencia-vf/gallery/02.jpg",
+        "/chicas/jennifer-model-agency-valencia-vf/gallery/03.jpg",
+        "/chicas/jennifer-model-agency-valencia-vf/gallery/04.jpg",
+        "/chicas/jennifer-model-agency-valencia-vf/gallery/05.jpg"
+      ]
+    },
     {
       "slug": "sara1",
       "name": "Sara",

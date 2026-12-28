@@ -1,5 +1,66 @@
 [
   {
+    "slug": "jennifer",
+    "name": "Jennifer",
+    "age": 27,
+    "height": "1,60 m",
+    "weight": "60 kg",
+    "nationality": "Colombiana",
+    "city": "Valencia",
+    "profileUrl": "https://www.valeriaferrer.com/models/jennifer/",
+    "coverImageUrl": "/chicas/jennifer-model-agency-valencia-vf/portada.jpg",
+    "profileImageUrl": "/chicas/jennifer-model-agency-valencia-vf/portada.jpg",
+    "description": "Jennifer llega desde Colombia con una belleza auténtica, una mirada cautivadora y ese encanto latino que surge con absoluta naturalidad. A sus 27 años, combina feminidad, sensualidad y una personalidad cercana que invita a descubrirla. Su melena oscura, su piel canela y su silueta de curvas armoniosas completan una presencia tan elegante como atractiva. Una nueva incorporación en Valencia que destaca por su carisma, su espontaneidad y una forma de conectar que no deja indiferente.",
+    "essence": "Jennifer | Colombiana de 27 en Valencia. Belleza auténtica, mirada cautivadora y encanto latino con curvas armoniosas.",
+    "uniquePoints": [
+      "Colombiana de 27 años en Valencia — belleza auténtica y mirada cautivadora",
+      "1,60 m y 60 kg: melena oscura, piel canela y silueta de curvas armoniosas",
+      "Nueva incorporación con carisma, espontaneidad y una forma de conectar que no deja indiferente"
+    ],
+    "experiencePoints": [
+      "Privado con una colombiana de 27, cercana y elegante en Valencia",
+      "Encuentro con feminidad, sensualidad y una forma de conectar natural",
+      "Novedad Valeria Ferrer: descubre a Jennifer y consulta su disponibilidad"
+    ],
+    "images": [
+      "/chicas/jennifer-model-agency-valencia-vf/gallery/01.jpg",
+      "/chicas/jennifer-model-agency-valencia-vf/gallery/02.jpg",
+      "/chicas/jennifer-model-agency-valencia-vf/gallery/03.jpg",
+      "/chicas/jennifer-model-agency-valencia-vf/gallery/04.jpg",
+      "/chicas/jennifer-model-agency-valencia-vf/gallery/05.jpg"
+    ],
+    "services": [
+      "Girlfriend Experience",
+      "Cenas de Negocios",
+      "Eventos Sociales",
+      "Acompañamiento Personal"
+    ],
+    "availability": "24h",
+    "languages": [
+      "Español"
+    ],
+    "tags": [
+      "nueva",
+      "jennifer",
+      "colombiana",
+      "valencia",
+      "joven",
+      "atractiva",
+      "elegante",
+      "cercana",
+      "latina",
+      "social",
+      "cenas",
+      "eventos"
+    ],
+    "seoTitle": "Jennifer, escort colombiana en Valencia | Valeria Ferrer",
+    "seoDescription": "Descubre a Jennifer, escort colombiana de 27 años en Valencia. Belleza auténtica, mirada cautivadora y encanto latino con una presencia elegante.",
+    "isNew": true,
+    "featured": true,
+    "vip": false,
+    "active": true
+  },
+  {
     "slug": "sara1",
     "name": "Sara",
     "age": 23,
