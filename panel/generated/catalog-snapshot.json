@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2027-01-02T00:23:54.322Z",
+  "generatedAt": "2027-01-02T11:13:36.029Z",
   "sourcePath": "data/models.json",
-  "sourceHash": "e545e7a93a9a9ad722796fd529f10f2f856251fa908e6e039d35cc2a3078a384",
+  "sourceHash": "a394864c682d842d999b8fa5e8ef8e8fc775865b20caf6ddf17fdbad47259ff5",
   "modelCount": 86,
   "activeCount": 59,
   "models": [
@@ -325,11 +325,10 @@
       "slug": "yuliana",
       "name": "Yuliana",
       "active": true,
-      "coverImageUrl": "/chicas/yuliana-model-agency-valencia-vf/portada-nov29.jpg",
+      "coverImageUrl": "/chicas/yuliana-model-agency-valencia-vf/portada-jan02.jpg",
       "images": [
-        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov29-01.jpg",
-        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov29-02.jpg",
-        "/chicas/yuliana-model-agency-valencia-vf/gallery/nov29-03.jpg"
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/jan02-01.jpg",
+        "/chicas/yuliana-model-agency-valencia-vf/gallery/jan02-02.jpg"
       ]
     },
     {
