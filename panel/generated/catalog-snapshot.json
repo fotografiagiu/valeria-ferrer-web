@@ -1,10 +1,24 @@
 {
-  "generatedAt": "2026-12-28T22:22:46.325Z",
+  "generatedAt": "2027-01-02T00:23:54.322Z",
   "sourcePath": "data/models.json",
-  "sourceHash": "5254a0386b9b3c76d7625f3c1b41a7abac01bbcaf84b95392ce5b2f2e4c60827",
-  "modelCount": 85,
-  "activeCount": 58,
+  "sourceHash": "e545e7a93a9a9ad722796fd529f10f2f856251fa908e6e039d35cc2a3078a384",
+  "modelCount": 86,
+  "activeCount": 59,
   "models": [
+    {
+      "slug": "vanesa",
+      "name": "Vanesa",
+      "active": true,
+      "coverImageUrl": "/chicas/vanesa-model-agency-valencia-vf/portada.jpg",
+      "images": [
+        "/chicas/vanesa-model-agency-valencia-vf/gallery/01.jpg",
+        "/chicas/vanesa-model-agency-valencia-vf/gallery/02.jpg",
+        "/chicas/vanesa-model-agency-valencia-vf/gallery/03.jpg",
+        "/chicas/vanesa-model-agency-valencia-vf/gallery/04.jpg",
+        "/chicas/vanesa-model-agency-valencia-vf/gallery/05.jpg",
+        "/chicas/vanesa-model-agency-valencia-vf/gallery/06.jpg"
+      ]
+    },
     {
       "slug": "jennifer",
       "name": "Jennifer",
@@ -579,6 +593,7 @@
     {
       "slug": "adara",
       "name": "Adara",
+      "active": null,
       "coverImageUrl": "/chicas/adara-valeria-ferrer-model-agency-valencia/portada-sep2026.jpg",
       "images": [
         "/chicas/adara-valeria-ferrer-model-agency-valencia/gallery/01-sep2026.jpg",
@@ -622,6 +637,7 @@
     {
       "slug": "luna",
       "name": "Luna",
+      "active": null,
       "coverImageUrl": "/chicas/luna-model-agency-valencia-vf/portada-nov2026.jpg",
       "images": [
         "/chicas/luna-model-agency-valencia-vf/gallery/nueva-01.jpg",
@@ -652,6 +668,7 @@
     {
       "slug": "naty",
       "name": "Naty",
+      "active": null,
       "coverImageUrl": "/chicas/naty-valeria-ferrer-model-agency-valencia-2/portada.jpg",
       "images": [
         "/chicas/naty-valeria-ferrer-model-agency-valencia-2/gallery/01.jpg",
@@ -706,6 +723,7 @@
     {
       "slug": "paula-vip",
       "name": "Paula",
+      "active": null,
       "coverImageUrl": "/chicas/paula-vip-model-agency-valencia/paula-portada-nueva.jpg",
       "images": [
         "/chicas/paula-vip-model-agency-valencia/paula-galeria-nueva-01.jpg",
@@ -727,6 +745,7 @@
     {
       "slug": "carla",
       "name": "Carla",
+      "active": null,
       "coverImageUrl": "/chicas/carla-model-agency-valencia-vf/portada.jpg",
       "images": [
         "/chicas/carla-model-agency-valencia-vf/portada.jpg",
@@ -789,6 +808,7 @@
     {
       "slug": "alicia",
       "name": "Ariel",
+      "active": null,
       "coverImageUrl": "/chicas/alicia-model-agency-valencia-vf/portada-nov26.jpg",
       "images": [
         "/chicas/alicia-model-agency-valencia-vf/gallery/nov26-01.jpg",
@@ -817,6 +837,7 @@
     {
       "slug": "silvia",
       "name": "Silvia",
+      "active": null,
       "coverImageUrl": "/chicas/silvia-model-agency-valencia/portada.jpg",
       "images": [
         "/chicas/silvia-model-agency-valencia/gallery/01.jpg",
@@ -830,6 +851,7 @@
     {
       "slug": "zoe",
       "name": "Zoe",
+      "active": null,
       "coverImageUrl": "/chicas/zoe-valeria-ferrer-model-agency-valencia/portada-rojo-ago2026.jpg",
       "images": [
         "/chicas/zoe-valeria-ferrer-model-agency-valencia/gallery/rojo-01.jpg",
@@ -841,6 +863,7 @@
     {
       "slug": "andrea",
       "name": "Andrea",
+      "active": null,
       "coverImageUrl": "/chicas/andrea-model-agency-valencia-vf-3/portada.jpg",
       "images": [
         "/chicas/andrea-model-agency-valencia-vf-3/gallery/01.jpg",
@@ -855,6 +878,7 @@
     {
       "slug": "julieta",
       "name": "Julieta",
+      "active": null,
       "coverImageUrl": "/chicas/julieta-valeria-ferrer-model-agency-valencia/portada.jpg",
       "images": [
         "/chicas/julieta-valeria-ferrer-model-agency-valencia/gallery/01.jpg",
@@ -876,6 +900,7 @@
     {
       "slug": "estefany",
       "name": "Estefany",
+      "active": null,
       "coverImageUrl": "/chicas/estefany-model-agency-valencia-vf/portada-nov28.jpg",
       "images": [
         "/chicas/estefany-model-agency-valencia-vf/gallery/nov28-01.jpg",
@@ -889,6 +914,7 @@
     {
       "slug": "elena",
       "name": "Elena",
+      "active": null,
       "coverImageUrl": "/chicas/elena-valeria-ferrer-model-agency-valencia/elena-lenceria-08-v2.jpg",
       "images": [
         "/chicas/elena-valeria-ferrer-model-agency-valencia/elena-lenceria-08-v2.jpg",
@@ -904,6 +930,7 @@
     {
       "slug": "lana",
       "name": "Lana",
+      "active": null,
       "coverImageUrl": "/chicas/lana-nueva-valeria-ferrer/portada.jpg",
       "images": [
         "/chicas/lana-nueva-valeria-ferrer/1.jpg",
@@ -938,6 +965,7 @@
     {
       "slug": "mia",
       "name": "Mia",
+      "active": null,
       "coverImageUrl": "/chicas/mia-model-agency-valencia-vf/portada-pasillo-ago2026.jpg",
       "images": [
         "/chicas/mia-model-agency-valencia-vf/MIA-lenceria-escort-valencia1.jpg",
